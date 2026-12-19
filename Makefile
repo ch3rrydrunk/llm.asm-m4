@@ -15,7 +15,7 @@ $(OUT)/$(A)/transformer.o: FLAGS = --defsym BM_KV=1
 $(OUT)/$(A)/matmul.o: FLAGS = --defsym A64_EXACT=0 --defsym Q8_RTSEL=1
 $(OUT)/%.o: %.s $(wildcard $(A)/*.inc $(B)/platform/*.inc) Makefile
 	@mkdir -p $(@D)
-	@$(CROSS)as -march=armv8.2-a+lse+dotprod -I$(B)/platform -I$(A) --defsym TFB_PF_MAX=16 $(FLAGS) $< -o $@
+	@$(CROSS)as -march=armv8.2-a+lse+dotprod -I$(B)/platform -I$(A) $(FLAGS) $< -o $@
 
 $(OUT)/image.elf: $(OBJECTS) $(B)/platform/link.ld
 	$(CROSS)ld -pie --no-dynamic-linker -z text -z norelro -z noexecstack -T $(B)/platform/link.ld $(OBJECTS) -o $@

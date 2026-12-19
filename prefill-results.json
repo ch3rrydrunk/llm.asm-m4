@@ -1,0 +1,1843 @@
+{
+  "model": "Qwen4-35B-A3B-UD-Q4_K_M",
+  "machine": "Mac mini M4 Pro, 64 GiB, HVF",
+  "baseline": {
+    "commit": "a6abc2599382c8c6dd6548f7e488f7237fdb9eaa",
+    "source": "swarm-results.json",
+    "mapped_run": -1,
+    "metal_run": 0,
+    "first_s": 34.632,
+    "prefill_max": 16,
+    "peak_rss_gib": 32.07,
+    "counting_aggregate": 79.83,
+    "engine_mib": 2336,
+    "decode_tok_s": 58.91,
+    "warm_ttft_s": 1.242,
+    "warm_response_s": 3.161,
+    "metal_first_s": 9.364,
+    "metal_cached_tokens": 294,
+    "metal_warm_ttft_s": 0.34,
+    "metal_warm_response_s": 1.892,
+    "metal_decode_tok_s": 65.75,
+    "terminal_hashes": [
+      "b1763f6a48264eaf3f8f7a176383e1b1eb7484daf69a48bb5cf10e31401cd20d",
+      "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+      "c6fe91f2ac7cc22f8cf617318100676688c3bb810f7368fbcbe74c46e8185503",
+      "da22933d60e86650dd9c9d58bdd49d245560a84dd579d3304cd13ad2f9d595a7",
+      "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+      "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+      "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+      "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b"
+    ]
+  },
+  "command": "make smoke ARGS=\"--cpus 10 --slots 4 --ctx 8192 --ple mapped --mtp 2 --reuse-prefix --terminal --long-terminal\"",
+  "method": "One boot per variant. First long logs request after short tasks. Following the standard prefix isolation check, run the same long logs request twice more with check_prefix between attempts. The two additional requests must show no increase in reused_tokens. Compare SHA-256, usage and evaluator status with baseline. Repeat four simultaneous counting streams three more times in the last two variants. Each stream must match its serial reference and overlap all three others. Input rate is prompt tokens divided by client TTFT. First-token latency excludes VM startup. Sampled peak RSS is for QEMU. No filesystem cache flush.",
+  "runs": [
+    {
+      "metrics": {
+        "ple": "mapped",
+        "baseline_ttft_s": 34.632,
+        "ttft_s": [
+          27.95,
+          25.5605,
+          26.8443
+        ],
+        "median_s": 26.8443,
+        "ttft_reduction_pct": 22.49,
+        "input_tok_s": 142.53,
+        "warm_ttft_s": 1.058,
+        "warm_response_s": 3.0534,
+        "peak_rss_gib": 30.84,
+        "long_decode_tok_s": 56.88,
+        "short_decode_tok_s": 56.34,
+        "prefill_max": 128,
+        "shared_limit": 32,
+        "concurrent_samples": [
+          36.41
+        ],
+        "concurrent_median": 36.41,
+        "engine_mib": 2040.0,
+        "prompt_tokens": 3826,
+        "cpus": 10,
+        "slots": 4,
+        "ctx_per_slot": 8192,
+        "mtp": 2,
+        "terminal_hashes_match": true,
+        "initial_multislot_cap": 128
+      },
+      "observations": [
+        {
+          "uptime_ms": 42405,
+          "model_read_bytes_per_s": 4895967980,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4836,
+          "model_load_ms": 41570,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2227343360,
+            "free": 1623412736
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "peak_active_slots": 0,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 0,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "prompt": "What is 17 + 25? Reply with only the number.",
+          "answer": "42",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 39,
+            "total_tokens": 41
+          },
+          "seconds": 5.218
+        },
+        {
+          "prompt": "What is the capital of Japan? Answer in one English word.",
+          "answer": "Tokyo",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 36,
+            "total_tokens": 38
+          },
+          "seconds": 0.984
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 1.269,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 50.99
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.335,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 86.55
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.336,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 83.04
+        },
+        {
+          "first": 3,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.489,
+          "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+          "decode_tok_s": 68.9
+        },
+        {
+          "first": 5,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.457,
+          "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+          "decode_tok_s": 71.39
+        },
+        {
+          "first": 7,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.443,
+          "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+          "decode_tok_s": 55.56
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 3.451,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 16.22
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 3.45,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 16.22
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 3.45,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 16.22
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.413,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 9.7
+            }
+          ],
+          "aggregate_decode_tok_s": 36.41,
+          "aggregate_e2e_tok_s": 34.9
+        },
+        {
+          "uptime_ms": 64928,
+          "model_read_bytes_per_s": 4895967980,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4836,
+          "model_load_ms": 41570,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2571276288,
+            "free": 1279479808
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 394,
+          "mtp_accepted": 394,
+          "mtp_batches": 242,
+          "peak_active_slots": 4,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 0,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "terminal": "logs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 51,
+            "prompt_tokens": 426,
+            "total_tokens": 477
+          },
+          "content_events": 51,
+          "sha256": "b1763f6a48264eaf3f8f7a176383e1b1eb7484daf69a48bb5cf10e31401cd20d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"awk '$3==\\\"ERROR\\\"{c[$2]++} END{for(s in c) print c[s],s}' service.log | sort -k1,1nr -k2,2\"}",
+          "ttft_s": 4.596,
+          "decode_s": 0.9416,
+          "decode_tok_s": 53.1
+        },
+        {
+          "terminal": "jobs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 423,
+            "total_tokens": 531
+          },
+          "content_events": 108,
+          "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+          "ttft_s": 0.795,
+          "decode_s": 1.9231,
+          "decode_tok_s": 55.64
+        },
+        {
+          "terminal": "csv",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 104,
+            "prompt_tokens": 440,
+            "total_tokens": 544
+          },
+          "content_events": 104,
+          "sha256": "c6fe91f2ac7cc22f8cf617318100676688c3bb810f7368fbcbe74c46e8185503",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    for row in csv.DictReader(f):\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+          "ttft_s": 1.061,
+          "decode_s": 1.8053,
+          "decode_tok_s": 57.05
+        },
+        {
+          "terminal": "versions",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 165,
+            "prompt_tokens": 447,
+            "total_tokens": 612
+          },
+          "content_events": 165,
+          "sha256": "da22933d60e86650dd9c9d58bdd49d245560a84dd579d3304cd13ad2f9d595a7",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(str(c) for c in best[name]))\\n\\\"\"}",
+          "ttft_s": 1.224,
+          "decode_s": 2.7574,
+          "decode_tok_s": 59.48
+        },
+        {
+          "uptime_ms": 81919,
+          "model_read_bytes_per_s": 4895967980,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4836,
+          "model_load_ms": 41570,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2638385152,
+            "free": 1212370944
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 686,
+          "mtp_accepted": 657,
+          "mtp_batches": 414,
+          "peak_active_slots": 4,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 1008,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 27.95,
+          "decode_s": 3.1962,
+          "decode_tok_s": 59.13
+        },
+        {
+          "long_terminal": "jobs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 3823,
+            "total_tokens": 3931
+          },
+          "content_events": 108,
+          "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+          "ttft_s": 0.773,
+          "decode_s": 1.6129,
+          "decode_tok_s": 66.34
+        },
+        {
+          "long_terminal": "csv",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 110,
+            "prompt_tokens": 3840,
+            "total_tokens": 3950
+          },
+          "content_events": 110,
+          "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+          "ttft_s": 1.058,
+          "decode_s": 1.9954,
+          "decode_tok_s": 54.63
+        },
+        {
+          "long_terminal": "versions",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 162,
+            "prompt_tokens": 3847,
+            "total_tokens": 4009
+          },
+          "content_events": 162,
+          "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+          "ttft_s": 1.152,
+          "decode_s": 3.04,
+          "decode_tok_s": 52.96
+        },
+        {
+          "long_counters": {
+            "reused_tokens": 11184,
+            "mtp_drafts": 382,
+            "mtp_accepted": 346,
+            "mtp_batches": 225,
+            "ple_hits": 0,
+            "ple_misses": 0
+          }
+        },
+        {
+          "answer_word": "blue",
+          "reused": 0
+        },
+        {
+          "answer_word": "blue",
+          "reused": 144
+        },
+        {
+          "answer_word": "green",
+          "reused": 0
+        },
+        {
+          "answer_word": "green",
+          "reused": 144
+        },
+        {
+          "cold_ttft_s": 25.5605,
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "reused_tokens": 0,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de"
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 25.561,
+          "decode_s": 2.9008,
+          "decode_tok_s": 65.15
+        },
+        {
+          "answer_word": "blue",
+          "reused": 0
+        },
+        {
+          "answer_word": "blue",
+          "reused": 144
+        },
+        {
+          "answer_word": "green",
+          "reused": 0
+        },
+        {
+          "answer_word": "green",
+          "reused": 144
+        },
+        {
+          "cold_ttft_s": 26.8443,
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "reused_tokens": 0,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de"
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 26.844,
+          "decode_s": 2.8491,
+          "decode_tok_s": 66.34
+        }
+      ]
+    },
+    {
+      "metrics": {
+        "ple": "mapped",
+        "baseline_ttft_s": 34.632,
+        "ttft_s": [
+          27.631,
+          26.1632,
+          25.6538
+        ],
+        "median_s": 26.1632,
+        "ttft_reduction_pct": 24.45,
+        "input_tok_s": 146.24,
+        "warm_ttft_s": 1.077,
+        "warm_response_s": 3.2432,
+        "peak_rss_gib": 31.25,
+        "long_decode_tok_s": 55.13,
+        "short_decode_tok_s": 45.64,
+        "prefill_max": 128,
+        "shared_limit": 16,
+        "concurrent_samples": [
+          64.76,
+          57.95,
+          58.48,
+          56.62
+        ],
+        "concurrent_median": 58.22,
+        "engine_mib": 2040.0,
+        "prompt_tokens": 3826,
+        "cpus": 10,
+        "slots": 4,
+        "ctx_per_slot": 8192,
+        "mtp": 2,
+        "terminal_hashes_match": true,
+        "initial_multislot_cap": 128
+      },
+      "observations": [
+        {
+          "uptime_ms": 42482,
+          "model_read_bytes_per_s": 5099463219,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4643,
+          "model_load_ms": 41425,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2227343360,
+            "free": 1623412736
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "peak_active_slots": 0,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 0,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "prompt": "What is 17 + 25? Reply with only the number.",
+          "answer": "42",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 39,
+            "total_tokens": 41
+          },
+          "seconds": 3.789
+        },
+        {
+          "prompt": "What is the capital of Japan? Answer in one English word.",
+          "answer": "Tokyo",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 36,
+            "total_tokens": 38
+          },
+          "seconds": 0.85
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 1.107,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 49.79
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.338,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 85.32
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.338,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 83.31
+        },
+        {
+          "first": 3,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.445,
+          "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+          "decode_tok_s": 73.64
+        },
+        {
+          "first": 5,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.392,
+          "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+          "decode_tok_s": 78.27
+        },
+        {
+          "first": 7,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.399,
+          "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+          "decode_tok_s": 79.65
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.687,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 17.96
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.73,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 22.12
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.73,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 22.12
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.731,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 22.12
+            }
+          ],
+          "aggregate_decode_tok_s": 64.76,
+          "aggregate_e2e_tok_s": 55.91
+        },
+        {
+          "uptime_ms": 59935,
+          "model_read_bytes_per_s": 5099463219,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4643,
+          "model_load_ms": 41425,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2571276288,
+            "free": 1279479808
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 394,
+          "mtp_accepted": 394,
+          "mtp_batches": 242,
+          "peak_active_slots": 4,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 0,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "terminal": "logs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 51,
+            "prompt_tokens": 426,
+            "total_tokens": 477
+          },
+          "content_events": 51,
+          "sha256": "b1763f6a48264eaf3f8f7a176383e1b1eb7484daf69a48bb5cf10e31401cd20d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"awk '$3==\\\"ERROR\\\"{c[$2]++} END{for(s in c) print c[s],s}' service.log | sort -k1,1nr -k2,2\"}",
+          "ttft_s": 4.778,
+          "decode_s": 1.8375,
+          "decode_tok_s": 27.21
+        },
+        {
+          "terminal": "jobs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 423,
+            "total_tokens": 531
+          },
+          "content_events": 108,
+          "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+          "ttft_s": 1.026,
+          "decode_s": 2.7878,
+          "decode_tok_s": 38.38
+        },
+        {
+          "terminal": "csv",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 104,
+            "prompt_tokens": 440,
+            "total_tokens": 544
+          },
+          "content_events": 104,
+          "sha256": "c6fe91f2ac7cc22f8cf617318100676688c3bb810f7368fbcbe74c46e8185503",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    for row in csv.DictReader(f):\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+          "ttft_s": 1.267,
+          "decode_s": 1.947,
+          "decode_tok_s": 52.9
+        },
+        {
+          "terminal": "versions",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 165,
+            "prompt_tokens": 447,
+            "total_tokens": 612
+          },
+          "content_events": 165,
+          "sha256": "da22933d60e86650dd9c9d58bdd49d245560a84dd579d3304cd13ad2f9d595a7",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(str(c) for c in best[name]))\\n\\\"\"}",
+          "ttft_s": 0.992,
+          "decode_s": 2.9979,
+          "decode_tok_s": 54.7
+        },
+        {
+          "uptime_ms": 79409,
+          "model_read_bytes_per_s": 5099463219,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4643,
+          "model_load_ms": 41425,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2638385152,
+            "free": 1212370944
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 686,
+          "mtp_accepted": 657,
+          "mtp_batches": 414,
+          "peak_active_slots": 4,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 1008,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 27.631,
+          "decode_s": 3.2358,
+          "decode_tok_s": 58.41
+        },
+        {
+          "long_terminal": "jobs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 3823,
+            "total_tokens": 3931
+          },
+          "content_events": 108,
+          "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+          "ttft_s": 0.754,
+          "decode_s": 1.6346,
+          "decode_tok_s": 65.46
+        },
+        {
+          "long_terminal": "csv",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 110,
+            "prompt_tokens": 3840,
+            "total_tokens": 3950
+          },
+          "content_events": 110,
+          "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+          "ttft_s": 1.077,
+          "decode_s": 2.1662,
+          "decode_tok_s": 50.32
+        },
+        {
+          "long_terminal": "versions",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 162,
+            "prompt_tokens": 3847,
+            "total_tokens": 4009
+          },
+          "content_events": 162,
+          "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+          "ttft_s": 1.182,
+          "decode_s": 3.1045,
+          "decode_tok_s": 51.86
+        },
+        {
+          "long_counters": {
+            "reused_tokens": 11184,
+            "mtp_drafts": 382,
+            "mtp_accepted": 346,
+            "mtp_batches": 225,
+            "ple_hits": 0,
+            "ple_misses": 0
+          }
+        },
+        {
+          "answer_word": "blue",
+          "reused": 0
+        },
+        {
+          "answer_word": "blue",
+          "reused": 144
+        },
+        {
+          "answer_word": "green",
+          "reused": 0
+        },
+        {
+          "answer_word": "green",
+          "reused": 144
+        },
+        {
+          "cold_ttft_s": 26.1632,
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "reused_tokens": 0,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de"
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 26.163,
+          "decode_s": 2.9695,
+          "decode_tok_s": 63.65
+        },
+        {
+          "answer_word": "blue",
+          "reused": 0
+        },
+        {
+          "answer_word": "blue",
+          "reused": 144
+        },
+        {
+          "answer_word": "green",
+          "reused": 0
+        },
+        {
+          "answer_word": "green",
+          "reused": 144
+        },
+        {
+          "cold_ttft_s": 25.6538,
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "reused_tokens": 0,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de"
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 25.654,
+          "decode_s": 2.7905,
+          "decode_tok_s": 67.73
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.921,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 22.03
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.921,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 22.04
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.921,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 22.04
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.431,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 16.23
+            }
+          ],
+          "aggregate_decode_tok_s": 57.95,
+          "aggregate_e2e_tok_s": 53.56
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.822,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 19.79
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.822,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 19.79
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.822,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 19.79
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.697,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 16.39
+            }
+          ],
+          "aggregate_decode_tok_s": 58.48,
+          "aggregate_e2e_tok_s": 51.14
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.97,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 19.72
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.714,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 15.5
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.97,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 19.72
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.97,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 19.72
+            }
+          ],
+          "aggregate_decode_tok_s": 56.62,
+          "aggregate_e2e_tok_s": 49.57
+        }
+      ]
+    },
+    {
+      "metrics": {
+        "ple": "mapped",
+        "baseline_ttft_s": 34.632,
+        "ttft_s": [
+          29.541,
+          25.841,
+          25.8788
+        ],
+        "median_s": 25.8788,
+        "ttft_reduction_pct": 25.27,
+        "input_tok_s": 147.84,
+        "warm_ttft_s": 1.147,
+        "warm_response_s": 3.3818,
+        "peak_rss_gib": 31.31,
+        "long_decode_tok_s": 56.73,
+        "short_decode_tok_s": 53.55,
+        "prefill_max": 128,
+        "shared_limit": 16,
+        "concurrent_samples": [
+          66.31,
+          50.67,
+          61.36,
+          61.31
+        ],
+        "concurrent_median": 61.34,
+        "engine_mib": 2040.0,
+        "prompt_tokens": 3826,
+        "cpus": 10,
+        "slots": 4,
+        "ctx_per_slot": 8192,
+        "mtp": 2,
+        "terminal_hashes_match": true,
+        "initial_multislot_cap": 16
+      },
+      "observations": [
+        {
+          "uptime_ms": 43057,
+          "model_read_bytes_per_s": 4933986451,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4799,
+          "model_load_ms": 42032,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2227343360,
+            "free": 1623412736
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "peak_active_slots": 0,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 0,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "prompt": "What is 17 + 25? Reply with only the number.",
+          "answer": "42",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 39,
+            "total_tokens": 41
+          },
+          "seconds": 3.708
+        },
+        {
+          "prompt": "What is the capital of Japan? Answer in one English word.",
+          "answer": "Tokyo",
+          "usage": {
+            "completion_tokens": 2,
+            "prompt_tokens": 36,
+            "total_tokens": 38
+          },
+          "seconds": 0.869
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 1.144,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 58.13
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.345,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 85.64
+        },
+        {
+          "first": 1,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.349,
+          "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+          "decode_tok_s": 89.08
+        },
+        {
+          "first": 3,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.455,
+          "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+          "decode_tok_s": 77.59
+        },
+        {
+          "first": 5,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.448,
+          "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+          "decode_tok_s": 80.79
+        },
+        {
+          "first": 7,
+          "usage": {
+            "completion_tokens": 64,
+            "prompt_tokens": 55,
+            "total_tokens": 119
+          },
+          "content_events": 64,
+          "ttft_s": 0.386,
+          "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+          "decode_tok_s": 85.12
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.737,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 22.87
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.692,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 18.33
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.737,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 22.86
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.737,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 22.86
+            }
+          ],
+          "aggregate_decode_tok_s": 66.31,
+          "aggregate_e2e_tok_s": 56.98
+        },
+        {
+          "uptime_ms": 60116,
+          "model_read_bytes_per_s": 4933986451,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4799,
+          "model_load_ms": 42032,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2571276288,
+            "free": 1279479808
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 394,
+          "mtp_accepted": 394,
+          "mtp_batches": 242,
+          "peak_active_slots": 4,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 0,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "terminal": "logs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 51,
+            "prompt_tokens": 426,
+            "total_tokens": 477
+          },
+          "content_events": 51,
+          "sha256": "b1763f6a48264eaf3f8f7a176383e1b1eb7484daf69a48bb5cf10e31401cd20d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"awk '$3==\\\"ERROR\\\"{c[$2]++} END{for(s in c) print c[s],s}' service.log | sort -k1,1nr -k2,2\"}",
+          "ttft_s": 4.144,
+          "decode_s": 0.8988,
+          "decode_tok_s": 55.63
+        },
+        {
+          "terminal": "jobs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 423,
+            "total_tokens": 531
+          },
+          "content_events": 108,
+          "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+          "ttft_s": 0.79,
+          "decode_s": 1.9223,
+          "decode_tok_s": 55.66
+        },
+        {
+          "terminal": "csv",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 104,
+            "prompt_tokens": 440,
+            "total_tokens": 544
+          },
+          "content_events": 104,
+          "sha256": "c6fe91f2ac7cc22f8cf617318100676688c3bb810f7368fbcbe74c46e8185503",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    for row in csv.DictReader(f):\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+          "ttft_s": 1.152,
+          "decode_s": 2.0013,
+          "decode_tok_s": 51.47
+        },
+        {
+          "terminal": "versions",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 165,
+            "prompt_tokens": 447,
+            "total_tokens": 612
+          },
+          "content_events": 165,
+          "sha256": "da22933d60e86650dd9c9d58bdd49d245560a84dd579d3304cd13ad2f9d595a7",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(str(c) for c in best[name]))\\n\\\"\"}",
+          "ttft_s": 1.145,
+          "decode_s": 3.2504,
+          "decode_tok_s": 50.46
+        },
+        {
+          "uptime_ms": 77296,
+          "model_read_bytes_per_s": 4933986451,
+          "model_file_bytes": 23664328800,
+          "model_read_bytes": 23680140654,
+          "model_read_ms": 4799,
+          "model_load_ms": 42032,
+          "model_check": "unverified",
+          "model_check_ms": 0,
+          "model_check_reread_bytes": 0,
+          "memory_bytes": {
+            "payload": 0,
+            "loaded": 31789576192,
+            "page_tables": 131072,
+            "engine": 2139095040,
+            "in_use_besides_payload": 2638385152,
+            "free": 1212370944
+          },
+          "cpus": 10,
+          "threads": 10,
+          "slots": 4,
+          "prefill_max": 128,
+          "mtp_depth": 2,
+          "mtp_drafts": 686,
+          "mtp_accepted": 657,
+          "mtp_batches": 414,
+          "peak_active_slots": 4,
+          "ple_disk_bytes": 0,
+          "reuse_prefix": 1,
+          "reused_tokens": 1008,
+          "ple_hits": 0,
+          "ple_misses": 0
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 29.541,
+          "decode_s": 3.1834,
+          "decode_tok_s": 59.37
+        },
+        {
+          "long_terminal": "jobs",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 108,
+            "prompt_tokens": 3823,
+            "total_tokens": 3931
+          },
+          "content_events": 108,
+          "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+          "ttft_s": 0.749,
+          "decode_s": 1.5974,
+          "decode_tok_s": 66.98
+        },
+        {
+          "long_terminal": "csv",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 110,
+            "prompt_tokens": 3840,
+            "total_tokens": 3950
+          },
+          "content_events": 110,
+          "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+          "ttft_s": 1.205,
+          "decode_s": 2.1768,
+          "decode_tok_s": 50.07
+        },
+        {
+          "long_terminal": "versions",
+          "result": "pass",
+          "usage": {
+            "completion_tokens": 162,
+            "prompt_tokens": 3847,
+            "total_tokens": 4009
+          },
+          "content_events": 162,
+          "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+          "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+          "ttft_s": 1.147,
+          "decode_s": 2.9758,
+          "decode_tok_s": 54.1
+        },
+        {
+          "long_counters": {
+            "reused_tokens": 11184,
+            "mtp_drafts": 382,
+            "mtp_accepted": 346,
+            "mtp_batches": 225,
+            "ple_hits": 0,
+            "ple_misses": 0
+          }
+        },
+        {
+          "answer_word": "blue",
+          "reused": 0
+        },
+        {
+          "answer_word": "blue",
+          "reused": 144
+        },
+        {
+          "answer_word": "green",
+          "reused": 0
+        },
+        {
+          "answer_word": "green",
+          "reused": 144
+        },
+        {
+          "cold_ttft_s": 25.841,
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "reused_tokens": 0,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de"
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 25.841,
+          "decode_s": 2.7932,
+          "decode_tok_s": 67.66
+        },
+        {
+          "answer_word": "blue",
+          "reused": 0
+        },
+        {
+          "answer_word": "blue",
+          "reused": 144
+        },
+        {
+          "answer_word": "green",
+          "reused": 0
+        },
+        {
+          "answer_word": "green",
+          "reused": 144
+        },
+        {
+          "cold_ttft_s": 25.8788,
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "reused_tokens": 0,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de"
+        },
+        {
+          "long_terminal": "logs",
+          "result": "invalid_json",
+          "usage": {
+            "completion_tokens": 190,
+            "prompt_tokens": 3826,
+            "total_tokens": 4016
+          },
+          "content_events": 190,
+          "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+          "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+          "ttft_s": 25.879,
+          "decode_s": 4.3125,
+          "decode_tok_s": 43.83
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 2.499,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 17.85
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 2.499,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 17.85
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.056,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 13.77
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 2.499,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 17.85
+            }
+          ],
+          "aggregate_decode_tok_s": 50.67,
+          "aggregate_e2e_tok_s": 42.46
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.891,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 21.05
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.891,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 21.05
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.891,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 21.05
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.777,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 16.96
+            }
+          ],
+          "aggregate_decode_tok_s": 61.36,
+          "aggregate_e2e_tok_s": 52.41
+        },
+        {
+          "concurrent": [
+            {
+              "first": 1,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.838,
+              "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+              "decode_tok_s": 21.03
+            },
+            {
+              "first": 3,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.839,
+              "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+              "decode_tok_s": 21.03
+            },
+            {
+              "first": 5,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 0.724,
+              "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+              "decode_tok_s": 17.11
+            },
+            {
+              "first": 7,
+              "usage": {
+                "completion_tokens": 64,
+                "prompt_tokens": 55,
+                "total_tokens": 119
+              },
+              "content_events": 64,
+              "ttft_s": 1.839,
+              "sha256": "c74164f935959598d8e0b3d843bab139dba7f3dcee478dd3f50c1784a6705687",
+              "decode_tok_s": 21.03
+            }
+          ],
+          "aggregate_decode_tok_s": 61.31,
+          "aggregate_e2e_tok_s": 52.96
+        }
+      ]
+    }
+  ]
+}

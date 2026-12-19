@@ -289,3 +289,5 @@ mtp_slots:
 mtp_buffers:
         .skip   MTP_B_SIZE
         .text
+
+        .include "mtp_prime.inc"

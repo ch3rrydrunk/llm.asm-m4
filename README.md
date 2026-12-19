@@ -83,7 +83,9 @@ make run ARGS='--cpus 10 --slots 4 --ctx 2048 --ple ssd --mtp 2'
 
 `--mtp 1` and `--mtp 2` use Qwen4's prediction block to propose up to one or two tokens per step. The decoder compares proposals with the main model's tokens until the first mismatch. It discards the mismatched token and any remaining proposals, then restores the state at the accepted prefix. To reproduce the test use temperature zero and omit log probabilities and grammars. `--mtp 0` disables speculation and is the default.
 
-With `--reuse-prefix`, each slot can keep one system prompt checkpoint. The prefix must contain at least 64 tokens after rounding down to a boundary shared by the 16-token prompt chunk and the indexer's compression block. A hit requires the same aligned length and matching token IDs through the first token after the checkpoint. Both requests must agree on whether MTP priming is enabled. Compare the VM-wide `reused_tokens` counter before and after one request with no other traffic. An increase confirms a hit. This option retains prompt data in the running VM. Use it only with trusted clients.
+With `--reuse-prefix`, each Qwen4 slot can retain tokens and state for one eligible system prefix in the VM. Use it only with trusted clients. The [matcher](aarch64/prefix.inc) requires at least 64 prefix tokens after alignment. If the checkpoint allocation fails, the slot skips the save.
+
+After the [quick start](#quick-start), run `make smoke ARGS='--reuse-prefix --slots 1'` without other traffic. If your shards are outside `weights/`, add `--weights /path/to/shards` inside `ARGS`. The [check_prefix test](m4.py) prints `reused`, the increase in the VM-wide `reused_tokens` counter per request. Expect `blue` twice, then `green` twice. For each color, expect zero first and a positive value on the repeat.
 
 Read `/v1/internal/boot` with the current bearer token to see the guest settings and counters. For `Unexpected slot count, MTP depth or PLE backing`, compare `slots` and `mtp_depth` with your flags. Check that `ple_disk_bytes` equals the second shard's size for `ssd` and zero for `mapped`. For `Not all slots active`, compare `peak_active_slots` with `--slots`. If the memory guard stops the VM, reduce `--ctx` or `--slots`. If using `mapped`, try `--ple ssd`.
 
@@ -100,7 +102,15 @@ make smoke ARGS='--cpus 10 --slots 4 --ctx 8192 --ple ssd --mtp 2 --reuse-prefix
 
 ## Results
 
-### Sequential terminal tasks with four slots configured
+### Prompt processing on M4 Pro
+
+[Prefill measurements](prefill-results.json) cover three scheduler configurations. The last run used 10 vCPUs, four 8,192-token slots, MTP2 and `--ple mapped`. In one VM session, the 3,826-token log task took 29.54, 25.84 and 25.88 seconds to return the first text. The [earlier build](https://github.com/ch3rrydrunk/llm.asm-m4/tree/a6abc2599382c8c6dd6548f7e488f7237fdb9eaa) limited prefill batches to 16 tokens and recorded 34.63 seconds once. All four responses failed validation with `invalid_json`.
+
+Timings exclude VM startup. We kept the filesystem cache. Both repeats showed zero increase in `reused_tokens`. Across the four long tasks, median generation speed went from 58.91 to 56.73 tok/s.
+
+Combined decode throughput for four simultaneous counting streams was 61.34 tok/s (median of four trials), below the earlier single observation of 79.83 tok/s. The interval starts at the earliest first text event and ends at the latest last event. The calculation excludes the first token of each stream.
+
+### Earlier terminal tasks with four slots configured
 
 The table uses the `runs` section of the [measurements and generated commands](swarm-results.json). The guest used ten vCPUs, four 8,192-token slots and prefix reuse. The comparison server used llama.cpp b13368 with Metal, four 65,536-token slots, Q8 KV and MTP2. Both used Qwen4-35B-A3B UD-Q4_K_M, the same prompts, temperature zero and a 192-token output cap.
 
@@ -154,7 +164,11 @@ The [launcher](m4.py) samples system swap just after starting QEMU. It stops the
 
 The guest reported `model check: unverified` and `no MODEL.CRC`. SHA-256 verification takes place on the host before staging.
 
-The [build](Makefile) sets `TFB_PF_MAX=16`. When `g_tok_tpl == 18`, the [chat formatter](aarch64/baremetal/engine/asmllm.s) inserts `Reasoning effort is set to off.`
+When `g_tok_tpl == 18`, the [chat formatter](aarch64/baremetal/engine/asmllm.s) inserts `Reasoning effort is set to off.`
+
+### Prompt batch limits
+
+Look for `prefill_max` in the JSON printed by a successful `make smoke`. The [default value](aarch64/constants.inc) of `TFB_PF_MAX` is 128. With multiple slots configured, the [worker](aarch64/main.s) caps the first batch at 16 tokens when no prefix was restored. The same cap applies while two or more slots are busy.
 
 ## Origins
 

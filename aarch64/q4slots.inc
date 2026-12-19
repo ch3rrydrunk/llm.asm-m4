@@ -53,6 +53,16 @@ q4_group_step:
         ldp     x29, x30, [sp], #80
         ret
 q4_slot_span:
+        sub     x11, x10, #Q4B_IQ
+        cmp     x11, #(Q4B_IHEAP - Q4B_IQ)
+        b.ls    .Lq4_row_span
+        cmp     x10, #Q4B_CELLS
+        b.ne    .Lq4_slot_buffers
+.Lq4_row_span:
+        mov     x11, #TFB_PF_MAX
+        mul     x9, x9, x11
+        ret
+.Lq4_slot_buffers:
         cmp     x10, #Q4B_PHIST
         ccmp    x10, #Q4B_IRING, #4, ne
         ccmp    x10, #Q4B_IPOOL, #4, ne
@@ -120,33 +130,17 @@ q4_select_slot:
 
         .global q4_prime
 q4_prime:
-        stp     x29, x30, [sp, #-64]!
-        stp     x19, x20, [sp, #16]
-        stp     x21, x22, [sp, #32]
-        stp     x23, x24, [sp, #48]
-        add     x19, x0, x1, lsl #2
-        mov     x20, x1
-        mov     x21, x2
+        add     x0, x0, x1, lsl #2
         ADDR    x9, q4_slot
-        ldr     x22, [x9]
+        ldr     x3, [x9]
+        cmp     x2, #1
+        b.hi    mtp_prime_batch
+        b.lo    1f
+        ldr     w0, [x0, #4]
         ADDR    x9, q4_buf
-        ldr     x23, [x9, #(Q4B_RES * 8)]
-        ADDR    x9, q4_stride
-        ldr     x24, [x9]
-1:      ldr     w0, [x19, #4]!
-        mov     x1, x20
-        mov     x2, x23
-        mov     x3, x22
-        bl      mtp_prefill
-        add     x20, x20, #1
-        add     x23, x23, x24
-        subs    x21, x21, #1
-        b.ne    1b
-        ldp     x23, x24, [sp, #48]
-        ldp     x21, x22, [sp, #32]
-        ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #64
-        ret
+        ldr     x2, [x9, #(Q4B_RES * 8)]
+        b       mtp_prefill
+1:      ret
 
         .global q4_keep_hidden, q4_hidden, q4_residual
 q4_keep_hidden:

@@ -275,6 +275,10 @@ boot_json:
         bl      ob_s
         bl      engine_slots
         bl      ob_u
+        ADRL    x0, s_j_prefill
+        bl      ob_s
+        LDG     x0, tfb_pf_max
+        bl      ob_u
         .irp    stat,mtp_depth,mtp_drafts,mtp_accepted,mtp_batches,slot_peak,ple_disk_size,reuse_prefix,reused_tokens
         ADRL    x0, s_j_\stat
         bl      ob_s
@@ -324,6 +328,7 @@ s_j_threads:    .asciz ",\"threads\":"
 s_j_power:      .asciz ",\"power\":"
 s_j_nic:        .asciz ",\"nic\":"
 s_j_slots:          .asciz ",\"slots\":"
+s_j_prefill:        .asciz ",\"prefill_max\":"
 s_j_slot_peak:      .asciz ",\"peak_active_slots\":"
 s_j_mtp_depth:      .asciz ",\"mtp_depth\":"
 s_j_mtp_drafts:     .asciz ",\"mtp_drafts\":"

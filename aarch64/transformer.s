@@ -614,6 +614,7 @@ ctx_alloc_arena:
         csel    x9, x9, xzr, eq
         ALLOC_BUF CTX_BUF_K_CACHE, x9
         ALLOC_BUF CTX_BUF_V_CACHE, x9
+        cbnz    x10, .Lca_chunk
 
         // DeltaNet state S [n_lin][H][128][128] f32, then the conv history
         // [n_lin][3][conv_dim] f32: adjacent, cleared together at pos 0
@@ -630,10 +631,6 @@ ctx_alloc_arena:
         mul     x11, x11, x12
         ldr     x12, [x19, #CTX_SSM_STATE]
         mul     x11, x11, x12
-        ADDR    x12, ca_nokv
-        ldr     x12, [x12]
-        cmp     x12, #0
-        csel    x11, x11, xzr, eq
         add     x9, x9, x11, lsl #2
         ALLOC_BUF CTX_BUF_DN_STATE, x9
         ldr     x11, [x19, #CTX_N_SSM]
@@ -646,14 +643,11 @@ ctx_alloc_arena:
         ALIGN64 x24
         ldr     x9, [x19, #CTX_BUF_DN_STATE]
         sub     x9, x24, x9
-        ldr     x10, [x19, #CTX_N_SSM]          // (a Mamba-2 model's chunk slot without
-        ADDR    x11, ca_nokv                    // a KV cache has none of the state: the
-        ldr     x11, [x11]                      // sequence's size stays)
-        cmp     x10, #0
-        ccmp    x11, #0, #4, ne
-        b.ne    1f
         str     x9, [x19, #CTX_DN_ZERO_BYTES]
-1:
+        b       .Lca_misc
+.Lca_chunk:
+        stp     x24, x24, [x19, #CTX_BUF_DN_STATE]
+.Lca_misc:
         mov     x9, #1024
         ALLOC_BUF CTX_BUF_MISC, x9
         ldr     x9, [x19, #CTX_CONV_DIM]
@@ -4492,6 +4486,7 @@ mamba_heads_range:
         .equ    GA_NCH,    320          // this sequence's chunk count
         .equ    GA_RB,     328          // bytes of a cached row (head_bytes; half with --kv f16)
         .equ    GA_SML,    336          // g_att_sink, one chunk: the softmax's max and sum
+        .equ    GA_CELLS,  344
         .equ    GA_FRAME,  352
 
         .equ    GA_LEFT, 8                      // offset of the count after o (head_bytes)
@@ -4532,6 +4527,8 @@ mamba_heads_range:
 
         .type gqa_attn_range, %function
 gqa_attn_range:
+        cmp     x2, #6
+        b.eq    mtp_prime_range
         cbnz    x2, 1f                          // packed 0: the DeltaNet head job
         mov     x0, x3
         mov     x1, x4
@@ -4556,6 +4553,8 @@ gqa_attn_range:
         b.eq    gm_range
         cmp     x2, #4                          // packed 4: a gpt-oss job (gptoss.inc)
         b.eq    go_range
+        cmp     x2, #7
+        b.eq    q4_idx_range
         stp     x29, x30, [sp, #-GA_FRAME]!
         mov     x29, sp
         stp     x19, x20, [sp, #16]
@@ -4601,6 +4600,9 @@ gqa_attn_range:
         str     x9, [sp, #GA_KCB]
         ldr     x9, [x19, #CTX_BUF_V_CACHE]
         str     x9, [sp, #GA_VCB]
+        ADDR    x9, q4_att_cells
+        ldr     x9, [x9]
+        str     x9, [sp, #GA_CELLS]
 
         mov     x21, x3                         // h = h0
 .Lga_h:
@@ -4645,6 +4647,13 @@ gqa_attn_range:
         ldr     x9, [x12]
         ldr     x9, [x9, x11, lsl #3]
         str     x9, [sp, #GA_POS]
+        ADDR    x12, q4_att_cells
+        ldr     x12, [x12]
+        cbz     x12, 7f
+        ADDR    x13, q4_sz
+        ldr     x13, [x13, #(Q4B_CELLS * 8)]
+        madd    x12, x11, x13, x12
+        str     x12, [sp, #GA_CELLS]
 7:
         // This item's positions [t0, t1] = [512 c, min(512 c + 511, pos)] and
         // outputs. One chunk (pos < 512, or ga_nchunk = 0): t0 = 0, t1 = pos,
@@ -4907,8 +4916,7 @@ gqa_attn_range:
         ldr     x17, [sp, #GA_RB]               // bytes of a cached row
         ADDR    x16, g_kv_f16
         ldr     x16, [x16]                      // 1: --kv f16, 2: --kv q8
-        ADDR    x5, q4_att_cells
-        ldr     x5, [x5]
+        ldr     x5, [sp, #GA_CELLS]
         mov     x6, x24
         madd    x24, x26, x17, x24              // k of t0
         ldr     x12, [sp, #GA_T1]
@@ -5055,8 +5063,7 @@ gqa_attn_range:
         ldr     x17, [sp, #GA_RB]               // bytes of a cached row
         ADDR    x16, g_kv_f16
         ldr     x16, [x16]                      // 1: --kv f16, 2: --kv q8
-        ADDR    x5, q4_att_cells
-        ldr     x5, [x5]
+        ldr     x5, [sp, #GA_CELLS]
         mov     x4, x11
         madd    x11, x9, x17, x11               // v of t0
         mov     x10, #0                         // column byte offset
@@ -6737,6 +6744,9 @@ ga_attend:
         ADDR    x9, tfb_nolm
         ldr     x9, [x9]
         cbz     x9, 7f
+        ADDR    x9, q4_att_cells
+        ldr     x9, [x9]
+        cbnz    x9, 7f
         ADDR    x10, ga_pair
         ldr     x10, [x10]
         ADDR    x9, g_ctx

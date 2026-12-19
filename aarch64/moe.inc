@@ -34,6 +34,8 @@
         .equ    MOE_BGU,        3
         .equ    MOE_BDN,        4
         .equ    MOE_SDN,        5
+        .equ    MOE_PAIR_GU,    6
+        .equ    MOE_PAIR_SHIFT, 3
         .equ    MOE_SDN_SHIFT,  3
                                                 // (0 is the DeltaNet job, 1 a prompt chunk's phase job)
         // moe_job (written by moe_ffn before each dispatch, read by moe_range)
@@ -526,8 +528,7 @@ moe_pick:
 //   b. the shared expert as the dense FFN of a chunk (tfb_mm, PH_SILU), down
 //      into moe_bsh
 //   c. the experts in ascending id, each over the tokens that picked it, in
-//      ascending token order: their xb quantized (q8b_quant), one batched
-//      matmul for the gate rows and one for the up rows, h = silu(gate) * up
+//      ascending token order: their xb quantized, h = silu(gate) * up
 //      quantized, one batched matmul for down; acc_t = fma(w, y, acc_t)
 //   d. xb_t = fma(gs_t, s_t, acc_t)
 // Every dot is the kernel's row result for that vector (q8b_plain: the bytes
@@ -794,24 +795,24 @@ tfb_moe:
         mul     x11, x11, x10
         ldr     x0, [x27, #LT_MOE_GU]
         add     x0, x0, x11
-        mov     x1, x22
-        mov     x2, x23
-        mov     x3, x26
-        bl      moe_bmm
-        ldr     w9, [x19, #CTX_AFLAGS]          // (Nemotron-H: no gate; its up rows are
-        tbnz    w9, #4, 31f                     // the stack's first E x F)
-        ADDR    x0, moe_bgu                     // up: F floats further on
-        add     x0, x0, x22, lsl #2
-        lsl     x1, x22, #3
-        mov     x2, x26
-        bl      moe_outs
-        ldrb    w9, [x27, #LT_MOE_WT_GU]
-        MOE_RS  x10, x23, w9
-        add     x11, x25, x20                   // up rows: (E + e) * F
-        mul     x11, x11, x22
-        mul     x11, x11, x10
-        ldr     x0, [x27, #LT_MOE_GU]
-        add     x0, x0, x11
+        ldr     w9, [x19, #CTX_AFLAGS]
+        tbnz    w9, #4, .Ltm_up_only
+        mov     x1, x0
+        sub     x9, x20, #1
+        mul     x9, x9, x22
+        madd    x9, x9, x10, x1
+        ADDR    x11, moe_job
+        str     x9, [x11, #MJ_GW]
+        ADDR    x9, q8b_n
+        str     x26, [x9]
+        mov     x0, #MOE_PAIR_GU
+        mov     x2, #MOE_JOB
+        lsr     x3, x22, #MOE_PAIR_SHIFT
+        bl      tp_gqa_attn
+        ADDR    x9, q8b_n
+        str     xzr, [x9]
+        b       31f
+.Ltm_up_only:
         mov     x1, x22
         mov     x2, x23
         mov     x3, x26
@@ -983,7 +984,24 @@ moe_qxb:
 3:
         mov     x2, x20
         mov     x3, x26
+        .ifdef  BM_KV
+        ADDR    x9, q4kb_on
+        ldr     x9, [x9]
+        cbz     x9, .Lmq_general
+        add     x9, x27, #LT_MOE_WT_GU
+        ldrb    w9, [x9, x19]
+        cbz     w9, .Lmq_plain
+        cmp     w9, #2
+        b.ne    .Lmq_general
+        bl      q4kb_quant
+        b       .Lmq_next
+.Lmq_plain:
+        bl      q8b_quant_plain
+        b       .Lmq_next
+.Lmq_general:
+        .endif
         bl      q8b_quant
+.Lmq_next:
         add     x20, x20, #1
         cmp     x20, x26
         b.lo    1b
@@ -1010,6 +1028,8 @@ moe_range:
         b.eq    moe_bdn_range
         cmp     x0, #MOE_SDN
         b.eq    moe_sdn_range
+        cmp     x0, #MOE_PAIR_GU
+        b.eq    moe_pair_gu_range
         stp     x29, x30, [sp, #-64]!
         mov     x29, sp
         stp     x19, x20, [sp, #16]
@@ -1087,6 +1107,33 @@ moe_range:
         ldp     x29, x30, [sp], #64
         ret
         .size moe_range, . - moe_range
+
+        .type moe_pair_gu_range, %function
+moe_pair_gu_range:
+        stp     x29, x30, [sp, #-48]!
+        mov     x29, sp
+        mov     x0, x1
+        mov     x1, #0
+        ADDR    x2, q8b_out
+        ldr     x2, [x2]
+        lsl     x5, x4, #MOE_PAIR_SHIFT
+        lsl     x4, x3, #MOE_PAIR_SHIFT
+        ADDR    x9, moe_job
+        ldr     x3, [x9, #MJ_DIM]
+        stp     x4, x5, [sp, #16]
+        stp     x2, x3, [sp, #32]
+        bl      matmul_q8_0_range
+        ADDR    x9, moe_job
+        ldr     x0, [x9, #MJ_GW]
+        mov     x1, #0
+        ldr     x9, [x9, #MJ_F]
+        ldp     x4, x5, [sp, #16]
+        ldp     x2, x3, [sp, #32]
+        add     x4, x4, x9
+        add     x5, x5, x9
+        ldp     x29, x30, [sp], #48
+        b       matmul_q8_0_range
+        .size moe_pair_gu_range, . - moe_pair_gu_range
 
 // The vector layout of q8_quant_to / q8_xfn: VS(K) = K + 3K/8 bytes; the
 // kernel's x7 / x8 / x16 / x17 for the vector at \v (K in \k).

@@ -3664,9 +3664,6 @@ ws_slot_ptr:
         ret
         .size ws_slot_ptr, . - ws_slot_ptr
 
-// x0 = the most tokens a slot's prompt chunk takes in ws_step: tfb_pf_max,
-// but at most WS_PF_SHARED while another slot is busy, so that slot's next
-// token waits no longer than with chunks of 32 (leaf, x9..x13)
         .type ws_pf_cap, %function
 ws_pf_cap:
         ADDR    x9, tfb_pf_max
@@ -4490,13 +4487,33 @@ ws_step:
 .Lws_pf_tok:
         ldr     x21, [x20, #SL_NPROMPT]
         ldr     x22, [x20, #SL_DONEP]
-        bl      ws_pf_cap                       // as run_tokens: chunks of all but
-        mov     x10, x0                         // the last prompt token
+        bl      ws_pf_cap
+        cbnz    x22, .Lws_pf_prefix
+        LDQ     w10, w_nslots
+        cmp     w10, #2
+        b.lo    .Lws_pf_prefix
+        mov     x10, #WS_PF_SHARED
+        cmp     x0, x10
+        csel    x0, x10, x0, hi
+.Lws_pf_prefix:
+        LDQ     x9, g_reuse_prefix
+        cbz     x9, .Lws_pf_limit
+        LDQ     x9, g_q4_on
+        cbz     x9, .Lws_pf_limit
+        mov     x1, x19
+        mov     x2, x22
+        bl      q4_prefix_cap
+.Lws_pf_limit:
+        mov     x10, x0
         cbz     x10, .Lws_pf_one
         sub     x12, x21, x22
         sub     x12, x12, #1
         cmp     x12, #2
         b.lo    .Lws_pf_one
+        and     x11, x12, #15
+        cmp     x11, #1
+        cset    x11, eq
+        sub     x12, x12, x11
         cmp     x12, x10
         csel    x24, x10, x12, hi
         ldr     x0, [x23, #CTX_BUF_PROMPT]

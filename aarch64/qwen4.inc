@@ -1373,8 +1373,19 @@ q4_rcs:
 // descending, block ascending), then the incomplete tail. x19 = g_ctx, x20 = x,
 // x21 entry, x22 ordinal, x23 pos, x24 = ikl, x25 = complete blocks, x26 = top
 // blocks, x27 = the layer's pooled keys, x28 = scores; d8 = score.
+.macro Q4_IDX_PTR reg, part
+        ADDR    x16, q4_buf
+        ldr     \reg, [x16, #(\part * 8)]
+        ADDR    x16, q4_sz
+        ldr     x16, [x16, #(\part * 8)]
+        ldr     x17, [sp, #104]
+        madd    \reg, x17, x16, \reg
+.endm
         .type q4_idx_sel, %function
 q4_idx_sel:
+        mov     x4, #0
+        ADDR    x5, g_ctx
+.Lq4_idx_row:
         stp     x29, x30, [sp, #-112]!
         mov     x29, sp
         stp     x19, x20, [sp, #16]
@@ -1383,8 +1394,9 @@ q4_idx_sel:
         stp     x25, x26, [sp, #64]
         stp     x27, x28, [sp, #80]
         str     d8, [sp, #96]
+        str     x4, [sp, #104]
         ADDR    x19, g_ctx
-        mov     x20, x0
+        mov     x20, x5
         mov     x21, x1
         mov     x22, x2
         mov     x23, x3
@@ -1395,11 +1407,13 @@ q4_idx_sel:
         udiv    x25, x11, x10
         ldr     x11, [x9, #(Q4K_TOPK * 8)]
         udiv    x26, x11, x10
-        cbz     x20, .Lq4_iq_projected
-        ldrb    w0, [x21, #Q4L_WT_IQ]           // the query
+        cbz     x0, .Lq4_iq_projected
+        mov     x20, x0
+        ldrb    w0, [x21, #Q4L_WT_IQ]
         bl      matmul_set_wq4
         ldr     x0, [x21, #Q4L_IQ]
         mov     x1, x20
+        mov     x20, x19
         ldr     x2, [x19, #CTX_BUF_ATT_OUT]
         ADDR    x9, g_q4k
         ldr     x3, [x9, #(Q4K_IH * 8)]
@@ -1414,21 +1428,19 @@ q4_idx_sel:
         cmp     x27, x9
         b.hs    2f
         mul     x10, x27, x24
-        ADDR    x9, q4_buf
-        ldr     x0, [x9, #(Q4B_IQ * 8)]
+        Q4_IDX_PTR x0, Q4B_IQ
         add     x0, x0, x10, lsl #2
-        ldr     x1, [x19, #CTX_BUF_ATT_OUT]
+        ldr     x1, [x20, #CTX_BUF_ATT_OUT]
         add     x1, x1, x10, lsl #2
         ldr     x2, [x21, #Q4L_IQN]
         mov     x3, x24
         ldr     s0, [x19, #CTX_RMS_EPS]
         bl      rmsnorm_avx2
         mul     x10, x27, x24
-        ADDR    x9, q4_buf
-        ldr     x0, [x9, #(Q4B_IQ * 8)]
+        Q4_IDX_PTR x0, Q4B_IQ
         add     x0, x0, x10, lsl #2
-        ldr     x1, [x19, #CTX_BUF_COS]
-        ldr     x2, [x19, #CTX_BUF_SIN]
+        ldr     x1, [x20, #CTX_BUF_COS]
+        ldr     x2, [x20, #CTX_BUF_SIN]
         mov     x3, #1
         ldr     x4, [x19, #CTX_ROT_DIM]
         bl      rope_apply_avx2
@@ -1437,7 +1449,7 @@ q4_idx_sel:
 2:
         ADDR    x9, q4_buf                      // the layer's pooled keys
         ldr     x27, [x9, #(Q4B_IPOOL * 8)]
-        ldr     x28, [x9, #(Q4B_ISC * 8)]
+        Q4_IDX_PTR x28, Q4B_ISC
         ADDR    x10, g_q4k
         ldr     x10, [x10, #(Q4K_CR * 8)]
         ldr     x11, [x19, #CTX_MAX_SEQ]
@@ -1446,7 +1458,8 @@ q4_idx_sel:
         mul     x11, x11, x22
         mul     x11, x11, x24
         add     x27, x27, x11, lsl #2
-        mov     x20, #0                         // block (x20: x is no longer needed)
+        Q4_IDX_PTR x22, Q4B_IQ
+        mov     x20, #0
 3:
         cmp     x20, x25
         b.hs    6f
@@ -1458,9 +1471,7 @@ q4_idx_sel:
         cmp     x21, x9
         b.hs    5f
         mul     x10, x21, x24
-        ADDR    x9, q4_buf
-        ldr     x0, [x9, #(Q4B_IQ * 8)]
-        add     x0, x0, x10, lsl #2
+        add     x0, x22, x10, lsl #2
         mul     x10, x20, x24
         add     x1, x27, x10, lsl #2
         mov     x2, x24
@@ -1477,8 +1488,7 @@ q4_idx_sel:
         b       3b
 6:
         // the top x26 blocks: a heap of {score, block} whose root is the worst kept
-        ADDR    x9, q4_buf
-        ldr     x20, [x9, #(Q4B_IHEAP * 8)]
+        Q4_IDX_PTR x20, Q4B_IHEAP
         mov     x21, #0
 7:
         cmp     x21, x26                        // the first x26 blocks
@@ -1516,8 +1526,7 @@ q4_idx_sel:
         add     x21, x21, #1
         b       9b
 10:
-        ADDR    x9, q4_buf                      // picked blocks, then cells in order
-        ldr     x10, [x9, #(Q4B_ISEL * 8)]
+        Q4_IDX_PTR x10, Q4B_ISEL
         mov     x11, #0
 11:
         strb    wzr, [x10, x11]
@@ -1533,7 +1542,7 @@ q4_idx_sel:
         add     x11, x11, #1
         cmp     x11, x26
         b.lo    12b
-        ldr     x14, [x9, #(Q4B_CELLS * 8)]
+        Q4_IDX_PTR x14, Q4B_CELLS
         ADDR    x15, g_q4k
         ldr     x15, [x15, #(Q4K_CR * 8)]
         mov     x0, #0                          // cells
@@ -2719,6 +2728,42 @@ q4_tb_keys:
         ret
         .size q4_tb_keys, . - q4_tb_keys
 
+        .type q4_idx_range, %function
+q4_idx_range:
+        stp     x29, x30, [sp, #-64]!
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        mov     x19, x0
+        mov     x20, x1
+        mov     x21, x3
+        mov     x22, x4
+        ADDR    x23, tfb_pos
+        ldr     x23, [x23]
+        ADDR    x24, q4_att_pos
+1:      cmp     x21, x22
+        b.hs    2f
+        mov     x0, #0
+        mov     x1, x19
+        mov     x2, x20
+        ldr     x3, [x23, x21, lsl #3]
+        mov     x4, x21
+        ADDR    x5, tfb_slots
+        sub     x5, x5, #TFB_LO
+        mov     x9, #TFB_SZ
+        madd    x5, x21, x9, x5
+        bl      .Lq4_idx_row
+        sub     x0, x0, #1
+        str     x0, [x24, x21, lsl #3]
+        add     x21, x21, #1
+        b       1b
+2:      ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #64
+        ret
+        .size q4_idx_range, . - q4_idx_range
+
         .type q4_tb_attend, %function
 q4_tb_attend:
         ADDR    x9, q4_lt
@@ -2764,6 +2809,34 @@ q4_tb_attend:
         ldr     x2, [x28, #CTX_DIM]
         mov     x3, #CTX_BUF_ATT_OUT
         bl      tfb_mm
+        ADDR    x9, ga_pair
+        ldr     x9, [x9]
+        cbz     x9, .Lq4_att_row
+        ADDR    x9, g_kv_f16
+        ldr     x9, [x9]
+        cbnz    x9, .Lq4_att_row
+        mov     x0, x23
+        mov     x1, x24
+        mov     x2, #7
+        mov     x3, x20
+        bl      tp_gqa_attn
+        ADDR    x9, tfb_pos
+        ADDR    x10, q4_att_pos
+        str     x10, [x9]
+        ADDR    x9, q4_buf
+        ldr     x10, [x9, #(Q4B_CELLS * 8)]
+        ADDR    x9, q4_att_cells
+        str     x10, [x9]
+        mov     x0, x19
+        mov     x1, x20
+        mov     x2, x21
+        mov     x3, x22
+        bl      tfb_attend
+        ADDR    x9, tfb_pos
+        str     x25, [x9]
+        ADDR    x9, q4_att_cells
+        str     xzr, [x9]
+        b       .Lq4_att_done
 .Lq4_att_row:
         mov     x0, x27
         bl      tfb_swap
@@ -2795,6 +2868,7 @@ q4_tb_attend:
         b.lo    .Lq4_att_row
         mov     x0, #0
         bl      tfb_swap
+.Lq4_att_done:
         ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
@@ -2844,6 +2918,7 @@ q4_ple:         .skip   48                      // the table: data, row bytes, r
 q4_tokh:        .skip   4096
 q4_slot:        .skip   8
 q4_att_cells:   .skip   8
+q4_att_pos:     .skip   8 * TFB_PF_MAX
 q4_base:        .skip   Q4B_N * 8
 q4_sub:         .skip   8                       // q4_phase's sub-phase (QS_*)
 q4_tbn:         .skip   16                      // q4_tb_mix: the norm, w (1) or none (0)

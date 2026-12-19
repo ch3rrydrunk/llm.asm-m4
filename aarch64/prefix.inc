@@ -143,6 +143,19 @@ q4_reuse:
         ret
         .size   q4_reuse, . - q4_reuse
 
+        .global q4_prefix_cap
+        .type   q4_prefix_cap, %function
+q4_prefix_cap:
+        ADDR    x9, q4_prefix_slots
+        add     x9, x9, x1, lsl #Q4P_SHIFT
+        ldr     x10, [x9, #Q4P_N]
+        subs    x10, x10, x2
+        b.ls    1f
+        cmp     x10, x0
+        csel    x0, x10, x0, lo
+1:      ret
+        .size   q4_prefix_cap, . - q4_prefix_cap
+
         .global q4_capture
         .type   q4_capture, %function
 q4_capture:
