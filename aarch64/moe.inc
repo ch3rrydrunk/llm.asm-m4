@@ -21,7 +21,6 @@
 //   4. x quantized once (quantize_x_q8_0); one pool job runs the selected
 //      experts' gate and up rows (row blocks of 4, matmul_q8_0_range: each row
 //      one dot); h = silu(gate) * up per expert
-//   5. per expert y_e = down_e . h_e (tp_matmul_q8_0, h_e quantized on its own)
 //   6. the shared expert: the layer's dense FFN, s = down (silu(g) * u), and
 //      gs = (float)(1 / (1 + exp_f64(-(shg . x))))
 //   7. out[r] = fma(gs, s[r], fma(w_e, y_e[r], ... fma(w_e0, y_e0[r], 0)))
@@ -34,6 +33,8 @@
         .equ    MOE_BRT,        2               // moe_range kinds of tfb_moe (0, 1: moe_ffn)
         .equ    MOE_BGU,        3
         .equ    MOE_BDN,        4
+        .equ    MOE_SDN,        5
+        .equ    MOE_SDN_SHIFT,  3
                                                 // (0 is the DeltaNet job, 1 a prompt chunk's phase job)
         // moe_job (written by moe_ffn before each dispatch, read by moe_range)
         .equ    MJ_W,           0               // router (kind 0), the experts' gate | up rows (kind 1)
@@ -112,8 +113,31 @@ moe_ffn:
 
         // h_e = silu(gate) * up; 5. y_e = down_e . h_e
         ldrb    w24, [x27, #LT_MOE_WT_DOWN]
-        MOE_RS  x26, x22, w24                   // bytes of a down row (K = F)
-        mul     x26, x26, x23                   // bytes of an expert's down rows
+        mov     w0, w24
+        bl      matmul_set_wq4
+        MOE_RS  x26, x22, w24
+        str     x26, [x28, #MJ_RSD]
+        mul     x26, x26, x23
+        mov     x20, #0
+        tst     x23, #((1 << MOE_SDN_SHIFT) - 1)
+        b.ne    .Lms_down_start
+        cbz     w24, .Lms_down_kernel
+        cmp     w24, #2
+        b.ne    .Lms_down_start
+        mov     x0, #0
+        bl      q4kb_hold
+        mov     x25, x0
+        mov     w0, w24
+        bl      q8_xfn
+        mov     x20, x0
+        mov     x0, x25
+        bl      q4kb_hold
+        b       .Lms_down_start
+.Lms_down_kernel:
+        mov     w0, #0
+        bl      q8_xfn
+        mov     x20, x0
+.Lms_down_start:
         mov     x24, #0                         // slot
 9:
         ADDR    x9, moe_gu
@@ -130,8 +154,19 @@ moe_ffn:
         mov     x1, x22                         // Nemotron-H: h_e = relu(up)^2
         bl      relu2_f32
 92:
-        ldrb    w0, [x27, #LT_MOE_WT_DOWN]
-        bl      matmul_set_wq4
+        cbz     x20, .Lms_down_fallback
+        add     x10, x22, x22, lsr #1
+        sub     x10, x10, x22, lsr #3
+        ADDR    x2, moe_qh
+        madd    x2, x24, x10, x2
+        add     x3, x2, x22
+        add     x4, x3, x22, lsr #3
+        add     x5, x4, x22, lsr #3
+        mov     x0, x25
+        lsr     x1, x22, #5
+        bl      q8_quant_to
+        b       .Lms_down_next
+.Lms_down_fallback:
         ADDR    x9, moe_sel
         ldr     w9, [x9, x24, lsl #2]
         ldr     x0, [x27, #LT_MOE_DOWN]
@@ -143,9 +178,21 @@ moe_ffn:
         mov     x3, x23
         mov     x4, x22
         bl      tp_matmul_q8_0
+.Lms_down_next:
         add     x24, x24, #1
         cmp     x24, x21
         b.lo    9b
+        cbz     x20, .Lms_down_done
+        str     x20, [x28, #MJ_FDN]
+        ldr     x9, [x27, #LT_MOE_DOWN]
+        str     x9, [x28, #MJ_DW]
+        mov     x0, #MOE_SDN
+        mov     x1, #0
+        mov     x2, #MOE_JOB
+        lsr     x3, x23, #MOE_SDN_SHIFT
+        mul     x3, x3, x21
+        bl      tp_gqa_attn
+.Lms_down_done:
 
         // 6b. the shared expert (the layer's dense FFN) into moe_y[k]
         // (qwen3moe: none)
@@ -961,6 +1008,8 @@ moe_range:
         b.eq    moe_bgu_range
         cmp     x0, #MOE_BDN
         b.eq    moe_bdn_range
+        cmp     x0, #MOE_SDN
+        b.eq    moe_sdn_range
         stp     x29, x30, [sp, #-64]!
         mov     x29, sp
         stp     x19, x20, [sp, #16]
@@ -1047,6 +1096,60 @@ moe_range:
         add     x16, x8, \k, lsr #3
         add     x17, x16, \k, lsr #3
 .endm
+
+        .type moe_sdn_range, %function
+moe_sdn_range:
+        stp     x29, x30, [sp, #-80]!
+        mov     x29, sp
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        stp     x25, x26, [sp, #64]
+        ADDR    x19, moe_job
+        mov     x20, x3
+        mov     x21, x4
+        ldr     x22, [x19, #MJ_DIM]
+        lsr     x23, x22, #MOE_SDN_SHIFT
+        ldr     x24, [x19, #MJ_F]
+        ldr     x25, [x19, #MJ_FDN]
+        add     x26, x24, x24, lsr #1
+        sub     x26, x26, x24, lsr #3
+1:
+        cmp     x20, x21
+        b.hs    2f
+        udiv    x9, x20, x23
+        msub    x10, x9, x23, x20
+        sub     x11, x23, x10
+        sub     x12, x21, x20
+        cmp     x11, x12
+        csel    x11, x11, x12, lo
+        add     x20, x20, x11
+        lsl     x4, x10, #MOE_SDN_SHIFT
+        add     x5, x10, x11
+        lsl     x5, x5, #MOE_SDN_SHIFT
+        ADDR    x10, moe_sel
+        ldr     w10, [x10, x9, lsl #2]
+        ldr     x11, [x19, #MJ_RSD]
+        ldr     x0, [x19, #MJ_DW]
+        mul     x10, x10, x22
+        madd    x0, x10, x11, x0
+        ADDR    x2, moe_y
+        mul     x10, x9, x22
+        add     x2, x2, x10, lsl #2
+        mov     x3, x24
+        ADDR    x11, moe_qh
+        madd    x11, x9, x26, x11
+        MOE_VX  x11, x24
+        blr     x25
+        b       1b
+2:
+        ldp     x25, x26, [sp, #64]
+        ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
+        ldp     x19, x20, [sp, #16]
+        ldp     x29, x30, [sp], #80
+        ret
+        .size moe_sdn_range, . - moe_sdn_range
 
 // ----------------------------------------------------------------------------
 // moe_brt_range(x3 i0, x4 i1): kind MOE_BRT. Items [0, ceil(E / MOE_RE)):

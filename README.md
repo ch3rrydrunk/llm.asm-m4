@@ -2,7 +2,7 @@
 
 # llm.asm / M4 Pro
 
-**Boot Qwen4 straight into an ARM64 inference server.**
+**Run a Qwen4 server in an ARM64 QEMU VM on Apple silicon.**
 
 `Apple M4 Pro` · `AArch64 assembly` · `UEFI` · `QEMU + HVF` · `MIT`
 
@@ -16,15 +16,15 @@ macOS  ──  127.0.0.1:18084  ──  QEMU / Hypervisor.framework
                                   └── ARM64 virtual machine
                                       BOOTAA64.EFI
                                         ├── NVMe   → Qwen4 weights
-                                        ├── memory → n-gram embedding table
+                                        ├── virtio-blk or memory → n-gram embeddings
                                         └── EL1    → inference + TCP/IP + HTTP
 ```
 
-The guest leaves UEFI boot services and runs its own kernel. It serves chat completions without a guest OS distribution, Python runtime or llama.cpp. macOS stays in charge of the Mac. QEMU provides the virtual devices. All inference runs on CPU. This project does not boot Apple hardware directly or use Metal.
+The guest leaves UEFI boot services and runs its own kernel. It serves chat completions without a guest OS distribution, Python runtime or llama.cpp. QEMU provides the virtual devices. In this VM, inference runs on the CPU without Metal.
 
 ## Quick start
 
-The [launcher](m4.py) requires native Apple silicon macOS and at least 64 GiB of unified memory. We used a Mac mini M4 Pro with Python 3.12.10, Make, Clang and Homebrew. Start in the repository root. Leave room for both downloads and the temporary files. Stop other large models before starting the VM.
+The [launcher](m4.py) requires native Apple silicon macOS and at least 64 GiB of unified memory. Start in the repository root with native arm64 Python, Make, Clang and Homebrew available. The test log covers arm64 Python 3.12.10. Leave room for both downloads and the temporary files. Stop other large models before starting the VM.
 
 ```sh
 brew install aarch64-elf-binutils qemu mtools
@@ -32,7 +32,7 @@ make -j6
 python3 test_iq4xs.py
 ```
 
-QEMU must support `-accel hvf`. The launcher has no emulation fallback. It looks for `share/qemu/edk2-aarch64-code.fd` under Homebrew's QEMU prefix, creates temporary files in `build/` and forwards `127.0.0.1:18084` by default. Keep that port free.
+The IQ4_XS test should print `OK`. QEMU must support `-accel hvf`. The launcher has no emulation fallback. It looks for `share/qemu/edk2-aarch64-code.fd` under Homebrew's QEMU prefix, creates temporary files in `build/` and forwards `127.0.0.1:18084` by default. Keep that port free.
 
 Download both [Unsloth UD-Q4_K_M shards](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M) into `weights/`. If you have the files already, use `make smoke ARGS='--weights /path/to/shards'`. Pass the directory containing both files. Their names, sizes and SHA-256 digests must match the values in [m4.py](m4.py).
 
@@ -49,9 +49,11 @@ base=https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5
 )
 ```
 
-If a partial file remains, set `base` as above and `file` to the incomplete filename. Rerun the `curl` line to try resuming. If the server refuses, move the partial file aside and download that shard from scratch. Run `make smoke` once both files are present.
+If a partial file remains, set `base` as above and `file` to the incomplete filename. Rerun the `curl` line to try resuming. If `curl` reports that it cannot resume, move the partial file aside and repeat the command without `-C -`. If the loop stopped before the second download, set `file` to the second filename and run the `curl` line for that shard too. Run `make smoke` once both files are present.
 
-`make smoke` allows 480 seconds for the listening message. If the recent console output at that point contains `prompt chunks: no memory`, the check fails. The client expects `ready` from `/readyz`, HTTP 401 from `/v1/models` without a token and `Qwen4-35B-A3B` as the first model ID with a token. It checks the vCPU count, thread count and main shard size in `/v1/internal/boot`. After two answers and three streamed completions, a successful run prints `Smoke passed` and stops the VM.
+`make smoke` verifies the files and prepares the VM before starting QEMU. The 480-second startup timeout begins after QEMU starts. The test expects `ready` from `/readyz`, then HTTP 401 from `/v1/models` without a token and HTTP 200 with the generated token. It checks the model ID, guest settings and two short answers.
+
+The default single slot runs three counting streams. The client checks that repeated serial answers to the same prompt have matching hashes. For a concurrent test, run `make smoke ARGS='--slots 2'`. With N slots (2 to 4), the client runs two warmups, sends N different counting prompts in sequence and repeats them concurrently. The client must record every stream's first nonempty text event strictly before the earliest last text event. Concurrent answers must match their sequential references and `peak_active_slots` must equal N. A successful run prints a line starting with `Smoke passed. Sampled peak RSS` and stops the VM.
 
 For an interactive session run `make run` or `make run ARGS='--weights /path/to/shards'` for an external directory. Leave it in the foreground. In a second terminal set `KEY` to the token file path printed by the launcher:
 
@@ -62,13 +64,67 @@ curl -fsS http://127.0.0.1:18084/v1/chat/completions \
   -d '{"model":"Qwen4-35B-A3B","messages":[{"role":"user","content":"What is 17 + 25?"}],"temperature":0,"max_tokens":16}'
 ```
 
-A successful request returns JSON with the answer in `choices[0].message.content`. Press Ctrl-C in the first terminal to stop QEMU and remove the temporary boot disk, token and memory file. Your two GGUF files stay in place. No startup service is installed.
+A successful request returns JSON with the answer in `choices[0].message.content`. Press Ctrl-C in the first terminal to stop QEMU. On normal shutdown the launcher removes the temporary directory and the files it created there. Your two GGUF files stay in place. No startup service is installed.
+
+## Run concurrent requests
+
+Complete the [quick start](#quick-start) first. Keep both verified GGUF shards in `weights/` for the commands below.
+
+```sh
+make smoke ARGS='--cpus 10 --slots 4 --ctx 2048 --ple ssd --mtp 2'
+make run ARGS='--cpus 10 --slots 4 --ctx 2048 --ple ssd --mtp 2'
+```
+
+`make smoke` compares four concurrent counting streams with their sequential references and checks for `peak_active_slots: 4` in this example. Choose `--slots 1` through `--slots 4`. With one slot the test skips concurrency and peak slot checks. It prints the guest settings and counters before exiting.
+
+`make run` starts the server at `http://127.0.0.1:18084` by default. Use the bearer token from the file printed by the current run. Each launch creates a new token.
+
+`--ple ssd` attaches the second shard as a read-only virtio block device. The guest reads rows on demand through a 64 MiB page cache. `--ple mapped` stages the table in a memory file. The default is `mapped`.
+
+`--mtp 1` and `--mtp 2` use Qwen4's prediction block to propose up to one or two tokens per step. The decoder compares proposals with the main model's tokens until the first mismatch. It discards the mismatched token and any remaining proposals, then restores the state at the accepted prefix. To reproduce the test use temperature zero and omit log probabilities and grammars. `--mtp 0` disables speculation and is the default.
+
+With `--reuse-prefix`, each slot can keep one system prompt checkpoint. The prefix must contain at least 64 tokens after rounding down to a boundary shared by the 16-token prompt chunk and the indexer's compression block. A hit requires the same aligned length and matching token IDs through the first token after the checkpoint. Both requests must agree on whether MTP priming is enabled. Compare the VM-wide `reused_tokens` counter before and after one request with no other traffic. An increase confirms a hit. This option retains prompt data in the running VM. Use it only with trusted clients.
+
+Read `/v1/internal/boot` with the current bearer token to see the guest settings and counters. For `Unexpected slot count, MTP depth or PLE backing`, compare `slots` and `mtp_depth` with your flags. Check that `ple_disk_bytes` equals the second shard's size for `ssd` and zero for `mapped`. For `Not all slots active`, compare `peak_active_slots` with `--slots`. If the memory guard stops the VM, reduce `--ctx` or `--slots`. If using `mapped`, try `--ple ssd`.
+
+## Test terminal commands
+
+Both benchmark flags require `smoke`. The optional [benchmark](terminal_bench.py) executes generated Bash commands in disposable Docker containers. Use an isolated test machine with Docker running. The harness sets `--network none` and requests no host directory mounts. Commands run as an unprivileged user with a read-only root filesystem, a temporary work directory and resource limits.
+
+```sh
+docker pull python@sha256:229a2c5bfa27522db7815ea81f9bed70af17ccb9de9fc7ad142b1877b5830d36
+make smoke ARGS='--cpus 10 --slots 4 --ctx 8192 --ple ssd --mtp 2 --reuse-prefix --terminal --long-terminal'
+```
+
+`--terminal` asks for one JSON command per task. `--long-terminal` adds the Bash built-in reference to the system message and requires `--ctx 8192`. Inspect the `result` status for each task: log aggregation, final job states, quoted CSV and numeric versions. Wrong answers and invalid JSON can still produce `Smoke passed`. Docker exceptions and failed server checks, including enabled prefix and MTP checks, can stop the run. This is a one-turn test with fixed inputs. It does not exercise native function calling or an autonomous agent loop.
 
 ## Results
 
-[Three boots, nine streams](results.json) on a Mac mini M4 Pro with 64 GiB, macOS 26.1, QEMU 11.1.4, HVF and six vCPUs. Boots 1 and 3 used `smoke`. Boot 2 used `run` with the same `smoke()` client called separately from the host.
+### Sequential terminal tasks with four slots configured
 
-Each time, Qwen4 answered `17 + 25` with `42` and named `Tokyo` as the capital of Japan. We then asked it to count from 1 to 100 three times with the same 55-token prompt, temperature zero and a 64-token output cap.
+The table uses the `runs` section of the [measurements and generated commands](swarm-results.json). The guest used ten vCPUs, four 8,192-token slots and prefix reuse. The comparison server used llama.cpp b13368 with Metal, four 65,536-token slots, Q8 KV and MTP2. Both used Qwen4-35B-A3B UD-Q4_K_M, the same prompts, temperature zero and a 192-token output cap.
+
+| Engine | Short tok/s | Long tok/s | First long TTFT | Repeat TTFT | Repeat response | QEMU sampled peak RSS |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU, SSD, MTP off | 39.75 | 40.41 | 43.64 s | 1.45 s | 4.56 s | 29.47 GiB |
+| CPU, SSD, MTP1 | 44.88 | 49.42 | 44.08 s | 1.91 s | 4.59 s | 28.68 GiB |
+| CPU, SSD, MTP2 | 52.00 | 52.25 | 42.81 s | 1.48 s | 3.65 s | 29.60 GiB |
+| CPU, mapped, MTP2 | 57.92 | 58.91 | 34.63 s | 1.24 s | 3.16 s | 32.07 GiB |
+| Metal, MTP2 | 66.89 | 65.75 | 9.36 s | 0.34 s | 1.89 s | n/a |
+
+Rates are medians of four requests per prompt size, including unsuccessful answers. Each rate divides the number of nonempty text events after the first by the time between the first and last events on the client. Short prompts had 423 to 447 tokens. Long prompts had 3,823 to 3,847. TTFT runs from the start of the client request to the first nonempty text event. Repeat columns use the median of the last three long requests with different questions. Response time is TTFT plus the interval from first to last text event, before Docker starts. Metal reused 294 tokens on the first long request and 3,745 on each subsequent request.
+
+RSS is the highest sample taken while QEMU was running, including VM startup. The launcher reads both shards for verification before starting QEMU. These runs do not measure cold disk performance.
+
+Each configuration in the table passed all four short tasks and three long tasks. On the long log task, the evaluator rejected the response as invalid JSON. There is one record per configuration in this series.
+
+In a separate counting test, the mapped MTP2 guest produced 79.83 tok/s across four simultaneous streams. Each stream produced 64 tokens and matched its sequential reference. Excluding the first token of each stream gives 252 tokens over the interval from the earliest first text event to the latest last event. This figure measures combined throughput on predictable text.
+
+### Original single-slot baseline
+
+[Three boots, nine streams](results.json) on a Mac mini M4 Pro with 64 GiB, macOS 26.1, QEMU 11.1.4, HVF and six vCPUs.
+
+Each time, Qwen4 answered `17 + 25` with `42` and named `Tokyo` as the capital of Japan. Each counting stream had 55 input tokens and 64 output tokens.
 
 | Boot | Host to listening | EFI to listening | First stream | Second | Third |
 | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -76,9 +132,9 @@ Each time, Qwen4 answered `17 + 25` with `42` and named `Tokyo` as the capital o
 | 2 | 44.62 s | 39.345 s | 37.07 tok/s | 47.74 tok/s | 47.20 tok/s |
 | 3 | 45.06 s | 39.750 s | 36.42 tok/s | 47.80 tok/s | 47.19 tok/s |
 
-The [host launcher](m4.py) starts its timer just after spawning QEMU and stops it after reading the complete listening message from QEMU's output. That excludes file checks and staging. The 424 KiB EFI application measures from entry to listening.
+The current [host launcher](m4.py) starts its timer just after spawning QEMU and stops it after reading the complete listening message from QEMU's output. That excludes file checks and staging.
 
-The client checks the counting prefix through `10,`, 64 completion tokens and 64 text events. It does not check whether the model reaches 100. After parsing each JSON event on loopback, the client timestamps nonempty `delta.content` values. It divides `completion_tokens - 1` by the elapsed seconds between the first and last timestamps.
+The current client checks the counting prefix, 64 completion tokens and 64 text events. It does not check whether the model reaches 100. After parsing each JSON event on loopback, the client timestamps nonempty `delta.content` values. It divides `completion_tokens - 1` by the elapsed seconds between the first and last timestamps.
 
 Median client-side decode was **47.19 tok/s** across all nine requests. The first stream on each boot was slower than the repeats. This short counting test does not measure terminal task success, long prompts or concurrent agents.
 
@@ -86,19 +142,19 @@ Median client-side decode was **47.19 tok/s** across all nine requests. The firs
 
 | Component | What happens |
 | :--- | :--- |
-| Boot | A 64 MiB FAT32 volume holds the EFI image, configuration and a 16-byte descriptor. |
+| Boot | A 64 MiB FAT32 volume holds the EFI image, configuration and a 32-byte descriptor. |
 | [Main shard](aarch64/baremetal/platform/m4.s) | The launcher asks `cp -c` to clone the 23,664,328,800-byte file and pads the copy to a sector boundary. UEFI Disk I/O reads the copy through a second NVMe controller. |
-| [PLE](aarch64/qwen4.inc) | The host copies the 11,520,258,240-byte shard into a sparse memory file. The guest reserves its address range and looks up rows by token history. |
+| [PLE](aarch64/qwen4.inc) | The guest looks up rows of the 11,520,258,240-byte shard by token history, in memory or through the [block driver](aarch64/baremetal/platform/ple_disk.s). |
 | [IQ4_XS](aarch64/iq4xs.inc) | A NEON decoder expands blocks of 256 weights for TIE's Q8 conversion path. The [test](test_iq4xs.py) compares generated blocks against a Python reference. |
 | HTTP | One slot, six vCPUs and 2,048 context tokens by default. The launcher generates a fresh bearer token and forwards a loopback port. Keep this experimental server local. |
 
-QEMU provides 42 GiB of guest RAM. The [guest](results.json) reported 28.76 GiB of loaded weights and 1.11 GiB for the engine. The separate 10.73 GiB PLE file occupies a reserved window within guest RAM. The results do not include total host memory use by virtualization.
+QEMU provides 34 GiB of guest RAM for `ssd` and 44 GiB for `mapped`. In mapped mode the launcher writes the 10.73 GiB PLE file into the memory image at offset 1 GiB. Guest memory capacity and sampled host RSS measure different things. Neither measures all memory used by virtualization and the filesystem cache.
 
 The [launcher](m4.py) samples system swap just after starting QEMU. It stops the VM if a sample shows at least 1 GiB of swap growth from that baseline or at least 39 GiB of QEMU RSS. A `kern.memorystatus_vm_pressure_level` sample of 4 or higher also stops the VM. Consecutive samples other than 1 trigger a stop once they span more than five seconds. Sampling can miss brief peaks.
 
-The guest reported `model_check: unverified` and `no MODEL.CRC`. SHA-256 verification takes place on the host before staging.
+The guest reported `model check: unverified` and `no MODEL.CRC`. SHA-256 verification takes place on the host before staging.
 
-The [build](Makefile) sets `TFB_PF_MAX=16`. When `g_tok_tpl == 18`, the [chat formatter](aarch64/baremetal/engine/asmllm.s) inserts `Reasoning effort is set to off.` This CPU profile has no MTP acceleration.
+The [build](Makefile) sets `TFB_PF_MAX=16`. When `g_tok_tpl == 18`, the [chat formatter](aarch64/baremetal/engine/asmllm.s) inserts `Reasoning effort is set to off.`
 
 ## Origins
 

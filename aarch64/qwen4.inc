@@ -169,6 +169,15 @@ q4_ple_open:
         mov     x29, sp
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
+        ADDR    x9, g_ple_disk_size
+        ldr     x0, [x9]
+        cbz     x0, .Lple_mapped
+        bl      ple_disk_open
+        cbz     x0, 93f
+        mov     x21, x0
+        add     x22, x21, #4096
+        b       .Lple_header
+.Lple_mapped:
         ADDR    x9, g_q4_ple_path
         ldr     x0, [x9]
         cbz     x0, 90f
@@ -189,6 +198,7 @@ q4_ple_open:
         bl      sys_close
         tbnz    x21, #63, 92f
         add     x22, x21, x20                   // end of the file
+.Lple_header:
         ldr     w9, [x21]
         movz    w10, #0x4747                    // "GGUF"
         movk    w10, #0x4655, lsl #16
@@ -341,10 +351,14 @@ q4_ple_open:
         mul     x13, x17, x10                   // table bytes
         adds    x13, x13, x15
         b.cs    94f
+        ADDR    x14, g_ple_disk_size
+        ldr     x14, [x14]
+        cbnz    x14, .Lple_bounds
         sub     x14, x22, x21
+        add     x15, x21, x15
+.Lple_bounds:
         cmp     x13, x14
         b.hi    94f
-        add     x15, x21, x15
         str     x15, [x16]
         mov     x0, #0
         b       99f
@@ -490,6 +504,7 @@ q4_setup:
         add     x9, x9, #4095
         and     x9, x9, #~4095
         str     x9, [x21, x10, lsl #3]
+        bl      q4_slot_span
         add     x0, x0, x9
         add     x10, x10, #1
         cmp     x10, #Q4B_N
@@ -501,8 +516,12 @@ q4_setup:
         mov     x10, #0
 2:
         str     x0, [x9, x10, lsl #3]
-        ldr     x11, [x21, x10, lsl #3]
-        add     x0, x0, x11
+        ADDR    x9, q4_base
+        str     x0, [x9, x10, lsl #3]
+        ldr     x9, [x21, x10, lsl #3]
+        bl      q4_slot_span
+        add     x0, x0, x9
+        ADDR    x9, q4_buf
         add     x10, x10, #1
         cmp     x10, #Q4B_N
         b.lo    2b
@@ -595,6 +614,17 @@ q4_ple_row:
         ldr     x10, [x9]
         ldr     x11, [x9, #8]
         madd    x10, x0, x11, x10               // the row
+        ADDR    x12, g_ple_disk_size
+        ldr     x12, [x12]
+        cbz     x12, .Lple_decode
+        stp     x1, x30, [sp, #-16]!
+        mov     x0, x10
+        mov     x1, x11
+        bl      ple_disk_row
+        mov     x10, x0
+        ldp     x1, x30, [sp], #16
+        ADDR    x9, q4_ple
+.Lple_decode:
         ldr     x12, [x9, #24]                  // type
         ADDR    x13, g_q4k
         ldr     x13, [x13, #(Q4K_PHD * 8)]      // values
@@ -986,6 +1016,9 @@ q4_ple_emb:
         ldr     x25, [x19, #(Q4K_NG * 8)]
         ldr     x10, [x19, #(Q4K_PEOS * 8)]
         ADDR    x11, q4_tokh
+        ADDR    x9, q4_slot
+        ldr     x9, [x9]
+        add     x11, x11, x9, lsl #10
         and     x9, x21, #255
         ldr     w12, [x11, x9, lsl #2]
         str     x12, [sp, #80]
@@ -1362,6 +1395,7 @@ q4_idx_sel:
         udiv    x25, x11, x10
         ldr     x11, [x9, #(Q4K_TOPK * 8)]
         udiv    x26, x11, x10
+        cbz     x20, .Lq4_iq_projected
         ldrb    w0, [x21, #Q4L_WT_IQ]           // the query
         bl      matmul_set_wq4
         ldr     x0, [x21, #Q4L_IQ]
@@ -1372,6 +1406,7 @@ q4_idx_sel:
         mul     x3, x3, x24
         ldr     x4, [x19, #CTX_DIM]
         bl      tp_matmul_q8_0
+.Lq4_iq_projected:
         mov     x27, #0
 1:
         ADDR    x9, g_q4k
@@ -1597,6 +1632,24 @@ q4_sift:
 // pointers and CTX_MAX_SEQ stand for them meanwhile).
         .type q4_gather_att, %function
 q4_gather_att:
+        ADDR    x9, ga_pair
+        ldr     x9, [x9]
+        cbz     x9, .Lq4_materialize
+        ADDR    x9, g_kv_f16
+        ldr     x9, [x9]
+        cbnz    x9, .Lq4_materialize
+        stp     x29, x30, [sp, #-16]!
+        ADDR    x9, q4_buf
+        ldr     x10, [x9, #(Q4B_CELLS * 8)]
+        ADDR    x9, q4_att_cells
+        str     x10, [x9]
+        sub     x1, x1, #1
+        bl      ga_attend
+        ADDR    x9, q4_att_cells
+        str     xzr, [x9]
+        ldp     x29, x30, [sp], #16
+        ret
+.Lq4_materialize:
         stp     x29, x30, [sp, #-112]!
         mov     x29, sp
         stp     x19, x20, [sp, #16]
@@ -1819,6 +1872,7 @@ q4_attn_one:
 7:
         KV_STORE_H
 8:
+        cbz     x22, .Lq4_kv_only
         // attention: every cell, or the indexer's
         ldr     x3, [x19, #CTX_N_HEADS]
         lsr     x9, x22, #32                    // an even GQA ratio: items are pairs of heads
@@ -1870,6 +1924,7 @@ q4_attn_one:
         ldr     x3, [x19, #CTX_DIM]
         ldr     x4, [x19, #CTX_Q_DIM]
         bl      tp_matmul_q8_0
+.Lq4_kv_only:
         ldp     x27, x28, [sp, #80]
         ldp     x25, x26, [sp, #64]
         ldp     x23, x24, [sp, #48]
@@ -1992,6 +2047,9 @@ qwen4_forward:
 1:
         ldr     x9, [sp, #QF_POS]
         ADDR    x10, q4_tokh
+        ADDR    x11, q4_slot
+        ldr     x11, [x11]
+        add     x10, x10, x11, lsl #10
         and     x9, x9, #255
         str     w20, [x10, x9, lsl #2]
         ldr     x9, [x19, #CTX_HEAD_DIM]        // (gqa << 32) | 1 / sqrt(head_dim)
@@ -2398,6 +2456,9 @@ q4_tb:
         ADDR    x11, tfb_n
         ldr     x11, [x11]
         ADDR    x12, q4_tokh
+        ADDR    x13, q4_slot
+        ldr     x13, [x13]
+        add     x12, x12, x13, lsl #10
         mov     x13, #0
 12:
         ldr     x14, [x9, x13, lsl #3]
@@ -2520,8 +2581,26 @@ q4_tb_ple:
         ADDR    x20, q4_lt
         mov     x10, #Q4L_STRIDE
         madd    x20, x9, x10, x20
+        ADDR    x9, g_ple_disk_size
+        ldr     x9, [x9]
+        cbnz    x9, .Lple_serial
         mov     x0, #QS_PEMB
         bl      q4_run
+        b       .Lple_project
+.Lple_serial:
+        ADDR    x9, q4_sub
+        mov     x10, #QS_PEMB
+        str     x10, [x9]
+        mov     x21, #0
+.Lple_next:
+        mov     x0, x21
+        bl      q4_phase
+        add     x21, x21, #1
+        ADDR    x9, tfb_n
+        ldr     x9, [x9]
+        cmp     x21, x9
+        b.lo    .Lple_next
+.Lple_project:
         ldrb    w0, [x20, #Q4L_WT_PKEY]
         bl      matmul_set_wq4
         ldr     x0, [x20, #Q4L_PKEY]
@@ -2561,6 +2640,19 @@ q4_tb_ple:
         ldr     x9, [x9]
         ldr     x3, [x9, x21, lsl #3]
         bl      q4_ple_post
+        ADDR    x9, g_dn_snapv
+        ldr     x9, [x9]
+        cbz     x9, .Lple_done
+        ldr     x0, [x9, x21, lsl #3]
+        cbz     x0, .Lple_done
+        ldr     x9, [x19, #CTX_DN_ZERO_BYTES]
+        add     x0, x0, x9
+        ADDR    x9, q4_buf
+        ldr     x1, [x9, #(Q4B_PHIST * 8)]
+        ADDR    x9, q4_sz
+        ldr     x2, [x9, #(Q4B_PHIST * 8)]
+        bl      tfb_copy
+.Lple_done:
         add     x21, x21, #1
         b       1b
 2:
@@ -2627,52 +2719,104 @@ q4_tb_keys:
         ret
         .size q4_tb_keys, . - q4_tb_keys
 
-// void qwen4_prefill(x0 const u32 *tokens, x1 n, x2 pos0): tfb_prefill for a Qwen4
-// model: the prompt's tokens at pos0 .. pos0 + n - 1, no logits. The positions whose
-// attention reads every cell (pos < top_k + CR - 1) as one chunk (tfb_verify, the
-// phases above), the rest one token at a time (the indexer's selection).
-        .type qwen4_prefill, %function
-qwen4_prefill:
-        stp     x29, x30, [sp, #-48]!
-        mov     x29, sp
-        stp     x19, x20, [sp, #16]
-        str     x21, [sp, #32]
-        mov     x19, x0
-        mov     x20, x1
-        mov     x21, x2
+        .type q4_tb_attend, %function
+q4_tb_attend:
+        ADDR    x9, q4_lt
+        mov     x10, #Q4L_STRIDE
+        madd    x4, x4, x10, x9
+        ldrb    w9, [x4, #Q4L_QSA]
+        cbz     w9, tfb_attend
         ADDR    x9, g_q4k
         ldr     x10, [x9, #(Q4K_TOPK * 8)]
         ldr     x11, [x9, #(Q4K_CR * 8)]
         add     x10, x10, x11
-        sub     x10, x10, #1                    // the first position with a selection
-        subs    x1, x10, x21
-        b.ls    1f
-        cmp     x1, x20
-        csel    x1, x1, x20, lo                 // the chunk's tokens
-        cmp     x1, #2
-        b.lo    1f
-        str     x1, [sp, #40]
+        sub     x10, x10, #1
+        ldr     x11, [x6]
+        subs    x10, x10, x11
+        csel    x10, x10, xzr, hi
+        cmp     x10, x1
+        b.hs    tfb_attend
+        stp     x29, x30, [sp, #-96]!
+        mov     x29, sp
+        stp     x19, x20, [sp, #16]
+        stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
+        stp     x25, x26, [sp, #64]
+        stp     x27, x28, [sp, #80]
+        mov     x19, x0
+        mov     x20, x1
+        mov     x21, x2
+        mov     x22, x3
+        mov     x23, x4
+        mov     x24, x5
+        mov     x25, x6
+        mov     x26, x10
+        mov     x27, #0
+        ADDR    x28, g_ctx
+        cbnz    x26, .Lq4_att_row
+        ldrb    w0, [x23, #Q4L_WT_IQ]
+        bl      matmul_set_wq4
+        ldr     x0, [x23, #Q4L_IQ]
+        ADDR    x9, g_q4k
+        ldr     x1, [x9, #(Q4K_IH * 8)]
+        ldr     x10, [x9, #(Q4K_IKL * 8)]
+        mul     x1, x1, x10
+        ldr     x2, [x28, #CTX_DIM]
+        mov     x3, #CTX_BUF_ATT_OUT
+        bl      tfb_mm
+.Lq4_att_row:
+        mov     x0, x27
+        bl      tfb_swap
+        ldr     x1, [x25, x27, lsl #3]
+        cmp     x27, x26
+        b.lo    .Lq4_att_dense
+        mov     x3, x1
+        mov     x2, x24
+        mov     x1, x23
+        mov     x0, #0
+        cbz     x26, .Lq4_att_select
+        ldr     x0, [x28, #CTX_BUF_XB]
+.Lq4_att_select:
+        bl      q4_idx_sel
+        mov     x1, x0
         mov     x0, x19
         mov     x2, x21
-        mov     x3, #0
-        bl      tfb_verify
-        ldr     x1, [sp, #40]
-        add     x19, x19, x1, lsl #2
-        add     x21, x21, x1
-        sub     x20, x20, x1
-1:
-        cbz     x20, 2f
-        ldr     w0, [x19], #4
-        mov     x1, x21
-        mov     x2, #0
-        bl      qwen4_forward
-        add     x21, x21, #1
-        sub     x20, x20, #1
-        b       1b
-2:
-        ldr     x21, [sp, #32]
+        mov     x3, x22
+        bl      q4_gather_att
+        b       .Lq4_att_next
+.Lq4_att_dense:
+        mov     x0, x19
+        mov     x2, x21
+        mov     x3, x22
+        bl      ga_attend
+.Lq4_att_next:
+        add     x27, x27, #1
+        cmp     x27, x20
+        b.lo    .Lq4_att_row
+        mov     x0, #0
+        bl      tfb_swap
+        ldp     x27, x28, [sp, #80]
+        ldp     x25, x26, [sp, #64]
+        ldp     x23, x24, [sp, #48]
+        ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #48
+        ldp     x29, x30, [sp], #96
+        ret
+        .size q4_tb_attend, . - q4_tb_attend
+
+        .type qwen4_prefill, %function
+qwen4_prefill:
+        cbz     x1, 2f
+        cmp     x1, #2
+        b.lo    1f
+        mov     x3, #0
+        b       tfb_verify
+1:
+        ldr     w0, [x0]
+        mov     x1, x2
+        mov     x2, #0
+        b       qwen4_forward
+2:
         ret
         .size qwen4_prefill, . - qwen4_prefill
 
@@ -2697,7 +2841,10 @@ g_q4_on:        .skip   8                       // 1: a Qwen4 model (gguf.s)
 g_q4_ple_path:  .skip   8                       // --ple FILE (main.s)
 q4_ready:       .skip   8
 q4_ple:         .skip   48                      // the table: data, row bytes, rows, type, alignment
-q4_tokh:        .skip   1024                    // the sequence's tokens by position mod 256
+q4_tokh:        .skip   4096
+q4_slot:        .skip   8
+q4_att_cells:   .skip   8
+q4_base:        .skip   Q4B_N * 8
 q4_sub:         .skip   8                       // q4_phase's sub-phase (QS_*)
 q4_tbn:         .skip   16                      // q4_tb_mix: the norm, w (1) or none (0)
 q4_tilenn:      .skip   8                       // 1: QS_TILE without the norms
@@ -2706,3 +2853,6 @@ q4_tbtok:       .skip   8                       // the chunk's tokens (transform
 q4_sz:          .skip   Q4B_N * 8
 q4_buf:         .skip   Q4B_N * 8
         .text
+        .include "q4slots.inc"
+        .include "mtp.inc"
+        .include "prefix.inc"

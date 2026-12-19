@@ -174,7 +174,7 @@ efi_entry:
         ldr     x9, [x23, #F_SETPOS]
         blr     x9
         cbz     x24, .Lno_model
-        cmp     x24, #16
+        cmp     x24, #32
         b.ne    31f
         mov     x0, x23
         bl      m4_setup

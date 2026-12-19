@@ -3038,9 +3038,8 @@ worker_main:
         cmp     w21, #WT_CANCEL
         b.ne    5f
         cbnz    w19, .Lw_err                    // CANCEL carries no payload
-        LDQ     w10, w_nslots
-        cmp     w10, #1
-        b.ls    .Lw_loop                        // idle: nothing to cancel
+        LDQ     w10, w_scheduled
+        cbz     w10, .Lw_loop
         LDQ     w0, w_slot
         bl      ws_cancel
         b       .Lw_loop
@@ -3057,9 +3056,8 @@ worker_main:
         STQ     wzr, w_mode
         STQ     wzr, w_nbias
         STQ     xzr, w_gram_new
-        LDQ     w10, w_nslots
-        cmp     w10, #1
-        b.ls    19f
+        LDQ     w10, w_scheduled
+        cbz     w10, 19f
         LDQ     w0, w_slot                      // slots: a free slot, its buffers
         bl      ws_slot_ptr
         ldr     w10, [x0, #SL_STATE]
@@ -3337,9 +3335,8 @@ worker_main:
         ldr     x10, [x23, #CTX_MAX_SEQ]
         cmp     x26, x10
         b.hi    .Lw_err
-        LDQ     w10, w_nslots
-        cmp     w10, #1
-        b.ls    21f
+        LDQ     w10, w_scheduled
+        cbz     w10, 21f
         LDQ     w0, w_slot                      // slots: start it, back to the loop
         mov     x1, x26
         bl      ws_begin
@@ -3418,9 +3415,8 @@ worker_main:
         // group's own prompt tokens, and per candidate a CAND marker and its
         // tokens ----
 .Lw_score:
-        LDQ     w10, w_nslots
-        cmp     w10, #1
-        b.ls    23f
+        LDQ     w10, w_scheduled
+        cbz     w10, 23f
         LDQ     w0, w_slot                      // slots: a free slot, its buffers
         bl      ws_slot_ptr
         ldr     w10, [x0, #SL_STATE]
@@ -3453,9 +3449,8 @@ worker_main:
         ldr     x28, [x23, #CTX_BUF_PROMPT]
         b       .Lw_seg
 .Lw_score_run:
-        LDQ     w10, w_nslots
-        cmp     w10, #1
-        b.ls    24f
+        LDQ     w10, w_scheduled
+        cbz     w10, 24f
         mov     x0, x26                         // slots: check it, start it in its
         LDQ     w10, w_mode                     // slot, back to the loop
         cmp     w10, #2
@@ -3490,6 +3485,8 @@ worker_main:
         // u32 n_segments, u32 0}, then segments (run_spec) ----
 .Lw_spec:
         mov     w0, #WE_TYPE                    // one sequence: not with --slots
+        LDQ     x10, g_q4_on
+        cbnz    x10, .Lw_err
         LDQ     w10, w_nslots
         cmp     w10, #1
         b.hi    .Lw_err
@@ -3592,7 +3589,21 @@ ws_init:
         STQ     w10, w_nslots
         LDQ     x19, opt_slots
         cmp     x19, #2
-        b.lo    9f
+        b.hs    .Lws_multi
+        LDQ     x10, g_mtp_depth
+        LDQ     x11, g_reuse_prefix
+        orr     x10, x10, x11
+        cbz     x10, 9f
+        mov     x19, #1
+.Lws_multi:
+        LDQ     x10, g_q4_on
+        cbz     x10, .Lws_standard
+        cmp     x19, #4
+        b.hi    9f
+        bl      tfb_count
+        cbz     x0, 9f
+        b       .Lws_init_count
+.Lws_standard:
         bl      q8b_supported                   // prompt chunks alone are not
         cbz     x0, 9f                          // enough: batched decode
         ADDR    x10, g_ctx                      // needs Q8_0 weights too (a Q4
@@ -3616,9 +3627,11 @@ ws_init:
 1:
         cmp     x0, #2
         b.lo    9f
+.Lws_init_count:
         cmp     x19, x0
         csel    x19, x0, x19, hi
         STQ     w19, w_nslots
+        STQ     w19, w_scheduled
         ADDR    x10, ws_owner
         ADDR    x11, sl_tab
         LDQ     x12, opt_rng
@@ -3804,6 +3817,10 @@ ws_begin:
         LDQ     w10, w_active
         add     w10, w10, #1
         STQ     w10, w_active
+        LDQ     x11, g_slot_peak
+        cmp     x10, x11
+        csel    x11, x10, x11, hi
+        STQ     x11, g_slot_peak
         mov     x0, #0
         bl      tfb_swap
         ldr     x21, [sp, #32]
@@ -4454,6 +4471,22 @@ ws_step:
         bl      ws_place                        // slots 1.. (not this one twice)
         mov     x0, x19
         bl      ws_swap_in
+        LDQ     x9, g_q4_on
+        cbz     x9, .Lws_pf_tok
+        mov     x0, x19
+        bl      q4_select_slot
+        LDQ     x9, g_reuse_prefix
+        cbz     x9, .Lws_pf_tok
+        ldr     x10, [x20, #SL_POS]
+        cbnz    x10, .Lws_pf_tok
+        ldr     x21, [x20, #SL_NPROMPT]
+        bl      ws_can_prime
+        mov     x2, x0
+        mov     x1, x21
+        mov     x0, x19
+        bl      q4_reuse
+        str     x0, [x20, #SL_POS]
+        str     x0, [x20, #SL_DONEP]
 .Lws_pf_tok:
         ldr     x21, [x20, #SL_NPROMPT]
         ldr     x22, [x20, #SL_DONEP]
@@ -4472,6 +4505,21 @@ ws_step:
         ldr     x2, [x20, #SL_POS]
         bl      tfb_prefill
         add     x22, x22, x24
+        bl      ws_can_prime
+        cbz     x0, .Lws_pf_added
+        ldr     x0, [x23, #CTX_BUF_PROMPT]
+        ldr     x1, [x20, #SL_POS]
+        mov     x2, x24
+        bl      q4_prime
+.Lws_pf_added:
+        LDQ     x9, g_reuse_prefix
+        cbz     x9, .Lws_no_checkpoint
+        LDQ     x9, g_q4_on
+        cbz     x9, .Lws_no_checkpoint
+        mov     x0, x19
+        mov     x1, x22
+        bl      q4_capture
+.Lws_no_checkpoint:
         str     x22, [x20, #SL_DONEP]
         ldr     x10, [x20, #SL_POS]
         add     x10, x10, x24
@@ -4491,7 +4539,20 @@ ws_step:
         add     x10, x10, #1
         str     x10, [x20, #SL_POS]
         cmp     x22, x21
-        b.lo    .Lws_pf_tok
+        b.hs    .Lws_last_prompt
+        bl      ws_can_prime
+        cbz     x0, .Lws_pf_swap
+        ldr     x0, [x23, #CTX_BUF_PROMPT]
+        sub     x1, x22, #1
+        mov     x2, #1
+        bl      q4_prime
+        b       .Lws_pf_swap
+.Lws_last_prompt:
+        bl      ws_can_prime
+        cbz     x0, .Lws_prompt_clock
+        mov     x0, #0
+        bl      q4_keep_hidden
+.Lws_prompt_clock:
         bl      sys_clock_ns                    // prompt read: the first token
         str     x0, [x20, #SL_T1]
         mov     x0, x19
@@ -4506,6 +4567,15 @@ ws_step:
         bl      ws_place
         mov     x0, x19
         bl      ws_swap_in
+        LDQ     x9, g_q4_on
+        cbz     x9, .Lws_score_ready
+        mov     x0, x19
+        bl      q4_select_slot
+        LDQ     x9, g_reuse_prefix
+        cbz     x9, .Lws_score_ready
+        mov     x0, x19
+        bl      q4_forget
+.Lws_score_ready:
         mov     x0, #0                          // --fast-prompt: its chunks fast
         bl      mm_prompt_q6                       // (tfb_prefill_fp), its single
         mov     x0, x19                         // passes exact, as run_score and
@@ -4541,6 +4611,8 @@ ws_step:
         b       1b
 2:
         cbz     x25, .Lws_ret
+        LDQ     x9, g_q4_on
+        cbnz    x9, .Lws_qwen
         cmp     x25, #1
         b.ne    .Lws_batch
         ldr     x19, [x26]                      // one: the single-sequence pass
@@ -4587,7 +4659,14 @@ ws_step:
         ADDR    x0, ws_tok
         ADDR    x1, ws_pos
         mov     x2, x25
+        LDQ     x9, g_q4_on
+        cbz     x9, .Lws_generic_step
+        mov     x3, x26
+        bl      q4_group_step
+        b       .Lws_group_pick
+.Lws_generic_step:
         bl      tfb_step
+.Lws_group_pick:
         mov     x21, #0
 8:
         cmp     x21, x25
@@ -4618,6 +4697,7 @@ ws_step:
         ldp     x29, x30, [sp], #96
         ret
         .size ws_step, . - ws_step
+        .include "swarm.inc"
 
 // ----------------------------------------------------------------------------
 // int64 w_read_exact(void *buf in x0, uint64 n in x1) -> x0
@@ -4771,9 +4851,8 @@ w_emit_token:
         cbnz    x0, w_write_failed
 2:
         mov     x0, #0
-        LDQ     w10, w_nslots                   // slots: the scheduler reads stdin
-        cmp     w10, #1
-        b.hi    3f
+        LDQ     w10, w_scheduled
+        cbnz    w10, 3f
         bl      w_poll_cancel
 3:
         ldp     x19, x20, [sp, #16]
@@ -6281,6 +6360,10 @@ rs_cidx:          .skip 4
 rs_lmax:          .skip 4
                   .balign 8
 w_bias_ptr:       .skip 8
+        .balign 8
+        .global g_slot_peak
+g_slot_peak:      .skip 8
+w_scheduled:      .skip 8
 w_nslots:         .skip 4                       // --slots: slots in use (1: none)
 w_active:         .skip 4                       // slots with a request
 w_slot:           .skip 4                       // slot of the frame being handled

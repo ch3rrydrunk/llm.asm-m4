@@ -8,9 +8,9 @@
         .text
         .global m4_setup, m4_disk_read, m4_disk
 m4_setup:
-        ENTER 304
+        ENTER 400
         mov x19, x0
-        mov x20, #16
+        mov x20, #32
         str x20, [sp, #96]
         add x1, sp, #96
         add x2, sp, #104
@@ -18,17 +18,30 @@ m4_setup:
         blr x9
         cbnz x0, .Lfail
         ldr x9, [sp, #96]
-        cmp x9, #16
+        cmp x9, #32
         b.ne .Lfail
         ldp x21, x22, [sp, #104]
+        ldp x23, x24, [sp, #120]
+        cmp x23, #2
+        b.hi .Lfail
+        cmp x24, #3
+        b.hi .Lfail
+        lsr x9, x24, #1
+        STG x9, g_reuse_prefix
+        and x24, x24, #1
+        STG x23, g_mtp_depth
         cbz x21, .Lfail
         lsr x9, x21, #36
         cbnz x9, .Lfail
         LDG x19, g_efi_systab
         ldr x19, [x19, #BOOT_SERVICES]
-        cbz x22, .Lfind
+        cbz x22, .Lfail
         lsr x9, x22, #34
         cbnz x9, .Lfail
+        cbz x24, .Lmapped
+        STG x22, g_ple_disk_size
+        b .Lfind
+.Lmapped:
         mov x0, #2
         mov x1, #2
         add x2, x22, #4095
@@ -93,12 +106,12 @@ m4_setup:
         STG w26, m4_media
         STG x21, m4_bytes
         mov x0, x21
-        LEAVE 304
+        LEAVE 400
 .Lfail:
         ADRL x0, m4_error
         bl efi_puts
         mov x0, #0
-        LEAVE 304
+        LEAVE 400
 
 m4_disk_read:
         LDG x9, m4_bytes
@@ -133,4 +146,9 @@ m4_error: .asciz "\nM4: invalid disk descriptor, missing NVMe or unavailable PLE
         .balign 8
 m4_disk: .skip 8
 m4_bytes: .skip 8
+        .global g_mtp_depth, g_ple_disk_size
+g_mtp_depth: .skip 8
+g_ple_disk_size: .skip 8
+        .global g_reuse_prefix
+g_reuse_prefix: .skip 8
 m4_media: .skip 4

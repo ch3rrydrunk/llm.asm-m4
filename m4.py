@@ -15,11 +15,12 @@ import struct
 import subprocess as sp
 import sys
 import tempfile
+from threading import Barrier
 import time
 
 ROOT = Path(__file__).resolve().parent
 GIB = 1 << 30
-RAM = 42
+RAM = 44
 MODEL = 'Qwen4-35B-A3B'
 FILES = [('d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433', 23664328800),
          ('419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4', 11520258240)]
@@ -42,13 +43,19 @@ def prepare(d, model, ple, token, args):
     sp.run(['/bin/cp', '-c', model, disk], check=True)
     size = disk.stat().st_size
     os.truncate(disk, (size + 511) & ~511)
-    with (d / 'ram').open('wb') as ram, ple.open('rb') as source:
-        ram.seek(GIB)
-        shutil.copyfileobj(source, ram, 8 << 20)
-        ram.truncate(RAM * GIB)
-    (d / 'MODEL.BIN').write_bytes(struct.pack('<QQ', size, ple.stat().st_size))
+    ssd = args.ple == 'ssd'
+    if ssd:
+        sp.run(['/bin/cp', '-c', ple, d / 'ple.raw'], check=True)
+        os.truncate(d / 'ple.raw', (ple.stat().st_size + 511) & ~511)
+    else:
+        with (d / 'ram').open('wb') as ram, ple.open('rb') as source:
+            ram.seek(GIB)
+            shutil.copyfileobj(source, ram, 8 << 20)
+            ram.truncate(RAM * GIB)
+    flags = int(ssd) | (args.reuse_prefix << 1)
+    (d / 'MODEL.BIN').write_bytes(struct.pack('<QQQQ', size, ple.stat().st_size, args.mtp, flags))
     (d / 'LLM.CFG').write_text(f'mode=server\nname={MODEL}\nmodel=MODEL.BIN\nport=8080\n'
-                               f'threads={args.cpus}\nslots=1\nctx={args.ctx}\nmetadata=off\n'
+                               f'threads={args.cpus}\nslots={args.slots}\nctx={args.ctx}\nmetadata=off\n'
                                f'engine=--ple PLE.GGUF\ntoken={token}\n')
     fs = ['-i', 'boot.img']
     sp.run(['mformat', *fs, '-C', '-T', '131072', '-F', '::'], cwd=d, check=True)
@@ -58,9 +65,15 @@ def prepare(d, model, ple, token, args):
 
 
 def command(args, firmware):
+    if args.ple == 'ssd':
+        memory = ['-machine', 'virt,gic-version=3', '-m', '34G',
+                  '-drive', 'if=none,id=ple,format=raw,file=ple.raw,readonly=on',
+                  '-device', 'virtio-blk-pci,drive=ple,disable-legacy=on']
+    else:
+        memory = ['-object', f'memory-backend-file,id=mem,mem-path=ram,size={RAM}G,share=off',
+                  '-machine', 'virt,gic-version=3,memory-backend=mem', '-m', f'{RAM}G']
     return ['qemu-system-aarch64', '-accel', 'hvf', '-cpu', 'host', '-smp', str(args.cpus),
-            '-object', f'memory-backend-file,id=mem,mem-path=ram,size={RAM}G,share=off',
-            '-machine', 'virt,gic-version=3,memory-backend=mem', '-m', f'{RAM}G', '-bios', firmware,
+            *memory, '-bios', firmware,
             '-drive', 'if=none,id=esp,format=raw,file=boot.img,snapshot=on',
             '-device', 'nvme,drive=esp,serial=BOOT,bootindex=0',
             '-drive', 'if=none,id=weights,format=raw,file=weights.raw,snapshot=on',
@@ -86,12 +99,15 @@ def request(port, route, token=None, payload=None, status=200):
         client.close()
 
 
-def stream(port, token):
-    messages = [{'role': 'system', 'content': 'Use plain text. Do not explain.'},
-                {'role': 'user', 'content': 'List all integers from 1 through 100 in ascending order, separated by commas.'}]
-    payload = {'model': MODEL, 'messages': messages, 'temperature': 0, 'max_tokens': 64,
+def generate(port, token, messages, limit, barrier=None, metal=False, cache_prompt=False):
+    payload = {'model': MODEL, 'messages': messages, 'temperature': 0, 'max_tokens': limit,
                'stream': True, 'stream_options': {'include_usage': True}}
-    client = http.client.HTTPConnection('127.0.0.1', port, timeout=90)
+    if metal:
+        payload.update(cache_prompt=cache_prompt, id_slot=0,
+                       chat_template_kwargs={'enable_thinking': False, 'reasoning_effort': 'off'})
+    client = http.client.HTTPConnection('127.0.0.1', port, timeout=300)
+    if barrier:
+        barrier.wait(timeout=10)
     start = time.monotonic()
     stamps = []
     content = []
@@ -111,6 +127,8 @@ def stream(port, token):
             chunk = json.loads(item)
             if chunk.get('usage'):
                 usage = chunk['usage']
+            if metal and chunk.get('timings'):
+                print(json.dumps({'server_timings': chunk['timings']}), flush=True)
             for choice in chunk['choices']:
                 text = choice['delta'].get('content')
                 if text:
@@ -120,25 +138,41 @@ def stream(port, token):
             raise RuntimeError('Truncated SSE stream')
     finally:
         client.close()
+    if not usage or len(stamps) < 2:
+        raise RuntimeError(f'Missing text or token counts: {usage}')
+    return usage, ''.join(content), start, stamps
+
+
+def stream(port, token, first=1, barrier=None):
+    messages = [{'role': 'system', 'content': 'Use plain text. Do not explain.'},
+                {'role': 'user', 'content': f'List all integers from {first} through {first+99} in ascending order, separated by commas.'}]
+    usage, text, start, stamps = generate(port, token, messages, 64, barrier)
     if not usage or usage['completion_tokens'] != 64 or len(stamps) != 64:
         raise RuntimeError(f'Incomplete generation: {usage}')
-    if not ''.join(content).replace(' ', '').startswith('1,2,3,4,5,6,7,8,9,10,'):
-        raise RuntimeError(f'Unexpected sequence: {content}')
-    print(json.dumps({'usage': usage, 'content_events': len(stamps), 'ttft_s': round(stamps[0] - start, 3),
-                      'decode_tok_s': round((usage['completion_tokens'] - 1) / (stamps[-1] - stamps[0]), 2)}), flush=True)
+    expected = ','.join(map(str, range(first, first + 100)))
+    if not expected.startswith(''.join(text.split())):
+        raise RuntimeError(f'Unexpected sequence: {text!r}')
+    result = {'first': first, 'usage': usage, 'content_events': len(stamps), 'ttft_s': round(stamps[0] - start, 3),
+              'sha256': hashlib.sha256(text.encode()).hexdigest(),
+              'decode_tok_s': round((usage['completion_tokens'] - 1) / (stamps[-1] - stamps[0]), 2)}
+    return result, start, stamps[0], stamps[-1]
 
 
-def smoke(port, token, cpus):
+def smoke(port, token, args):
+    cpus = args.cpus
     if request(port, '/readyz').strip() != b'ready':
         raise RuntimeError('Guest memory protection not confirmed')
     request(port, '/v1/models', status=401)
     models = json.loads(request(port, '/v1/models', token))
     if models['data'][0]['id'] != MODEL:
         raise RuntimeError('Unexpected model')
-    boot = json.loads(request(port, '/v1/internal/boot', token))
+    boot = request_stats(port, token)
     print(json.dumps(boot), flush=True)
     if boot['cpus'] != cpus or boot['threads'] != cpus or boot['model_file_bytes'] != FILES[0][1]:
         raise RuntimeError('Unexpected worker count or GGUF size')
+    if (boot['slots'], boot['mtp_depth'], boot['ple_disk_bytes']) != (
+            args.slots, args.mtp, FILES[1][1] if args.ple == 'ssd' else 0):
+        raise RuntimeError('Unexpected slot count, MTP depth or PLE backing')
     for prompt, expected in [('What is 17 + 25? Reply with only the number.', '42'),
                              ('What is the capital of Japan? Answer in one English word.', 'Tokyo')]:
         payload = {'model': MODEL, 'messages': [{'role': 'user', 'content': prompt}],
@@ -150,8 +184,73 @@ def smoke(port, token, cpus):
                           'seconds': round(time.monotonic() - start, 3)}), flush=True)
         if answer.rstrip('.') != expected:
             raise RuntimeError(f'Expected {expected!r}, got {answer!r}')
-    for _ in range(3):
-        stream(port, token)
+    serial = {}
+    starts = (1, 3, 5, 7)[:args.slots]
+    for first in (1, 1, *starts):
+        result = stream(port, token, first)[0]
+        print(json.dumps(result), flush=True)
+        if serial.setdefault(first, result['sha256']) != result['sha256']:
+            raise RuntimeError('Serial response changed')
+    if args.slots > 1:
+        barrier = Barrier(args.slots)
+        with ThreadPoolExecutor(max_workers=args.slots) as pool:
+            runs = list(pool.map(lambda first: stream(port, token, first, barrier), starts))
+        if max(r[2] for r in runs) >= min(r[3] for r in runs):
+            raise RuntimeError('No overlap of all active streams')
+        if any(r[0]['sha256'] != serial[r[0]['first']] for r in runs):
+            raise RuntimeError('Concurrent response differs from sequential output')
+        end = max(r[3] for r in runs)
+        print(json.dumps({'concurrent': [r[0] for r in runs],
+                          'aggregate_decode_tok_s': round(args.slots * 63 / (end - min(r[2] for r in runs)), 2),
+                          'aggregate_e2e_tok_s': round(args.slots * 64 / (end - min(r[1] for r in runs)), 2)}), flush=True)
+    stats = request_stats(port, token)
+    print(json.dumps(stats), flush=True)
+    if args.slots > 1 and stats['peak_active_slots'] != args.slots:
+        raise RuntimeError('Not all slots active')
+    if args.mtp and not 0 < stats['mtp_accepted'] <= stats['mtp_drafts'] <= stats['mtp_batches'] * args.mtp:
+        raise RuntimeError('MTP did not verify drafts')
+    if args.ple == 'ssd' and not (stats['ple_hits'] and stats['ple_misses']):
+        raise RuntimeError('SSD cache not exercised')
+    if args.terminal:
+        from terminal_bench import benchmark
+        benchmark(port, token, generate)
+        final = request_stats(port, token)
+        print(json.dumps(final), flush=True)
+        if args.reuse_prefix and not final['reused_tokens']:
+            raise RuntimeError('Expected a reusable system prompt')
+    if args.long_terminal:
+        from terminal_bench import benchmark
+        before = request_stats(port, token)
+        benchmark(port, token, generate, long_prompt=True)
+        after = request_stats(port, token)
+        print(json.dumps({'long_counters': {k: after[k] - before[k] for k in (
+            'reused_tokens', 'mtp_drafts', 'mtp_accepted', 'mtp_batches', 'ple_hits', 'ple_misses')}}), flush=True)
+        if args.reuse_prefix and after['reused_tokens'] == before['reused_tokens']:
+            raise RuntimeError('No long prefix hits')
+        if args.mtp and after['mtp_drafts'] == before['mtp_drafts']:
+            raise RuntimeError('No drafts in long context')
+    if args.reuse_prefix:
+        check_prefix(port, token)
+
+
+def check_prefix(port, token):
+    previous = request_stats(port, token)['reused_tokens']
+    for answer, repeat in [('blue', False), ('blue', True), ('green', False), ('green', True)]:
+        system = f'Your answer must be {answer}. Use only that single word. ' + ' '.join(
+            f'Ignore example number {i}.' for i in range(20))
+        messages = [{'role': 'system', 'content': system}, {'role': 'user', 'content': 'What is the required word?'}]
+        data = {'model': MODEL, 'messages': messages, 'temperature': 0, 'max_tokens': 8}
+        result = json.loads(request(port, '/v1/chat/completions', token, data))
+        text = result['choices'][0]['message']['content'].strip().rstrip('.').lower()
+        reused = request_stats(port, token)['reused_tokens']
+        if text != answer or (reused > previous) != repeat:
+            raise RuntimeError(f'Prefix isolation: {text!r}, expected {answer}, reused {reused - previous}')
+        print(json.dumps({'answer_word': text, 'reused': reused - previous}), flush=True)
+        previous = reused
+
+
+def request_stats(port, token):
+    return json.loads(request(port, '/v1/internal/boot', token))
 
 
 def swap_used():
@@ -196,18 +295,19 @@ def serve(vm, args, token, key):
             data = os.read(vm.stdout.fileno(), 8192)
             if not data:
                 raise RuntimeError(f'QEMU stopped ({vm.wait()})')
-            sys.stdout.buffer.write(data)
-            sys.stdout.buffer.flush()
+            if not checks:
+                sys.stdout.buffer.write(data)
+                sys.stdout.buffer.flush()
             tail = (tail + data)[-2048:]
             if b'[exit ' in tail or b'*** fatal:' in tail:
-                raise RuntimeError('Guest halted')
+                raise RuntimeError(f'Guest halted: {tail[-256:]!r}')
             if not ready and b'http: listening on ' in tail and b'\n' in tail.split(b'http: listening on ')[1]:
                 ready = True
                 print(f'\nHVF ready in {time.monotonic()-started:.2f} s, sampled peak RSS {peak/GIB:.2f} GiB', flush=True)
                 if args.action == 'smoke':
                     if b'prompt chunks: no memory' in tail:
                         raise RuntimeError('Insufficient memory for batched prompt processing')
-                    checks = runner.submit(smoke, args.port, token, args.cpus)
+                    checks = runner.submit(smoke, args.port, token, args)
                     continue
                 print(f'http://127.0.0.1:{args.port}/v1  Bearer token file: {key}', flush=True)
 
@@ -223,8 +323,18 @@ def main():
     parser.add_argument('--weights', type=Path, default=ROOT / 'weights')
     parser.add_argument('--port', type=int, default=18084)
     parser.add_argument('--cpus', type=int, choices=range(1, 11), default=6)
+    parser.add_argument('--slots', type=int, choices=range(1, 5), default=1)
+    parser.add_argument('--mtp', type=int, choices=range(3), default=0)
+    parser.add_argument('--ple', choices=['mapped', 'ssd'], default='mapped')
+    parser.add_argument('--reuse-prefix', action='store_true', help='Retain the first prompt segment within each slot')
+    parser.add_argument('--terminal', action='store_true', help='Run generated commands in isolated Docker containers during smoke')
+    parser.add_argument('--long-terminal', action='store_true', help='Include Bash reference text in the Docker benchmark')
     parser.add_argument('--ctx', type=int, choices=[1024, 2048, 4096, 8192], default=2048)
     args = parser.parse_args()
+    if args.long_terminal and (args.ctx != 8192 or args.action != 'smoke'):
+        parser.error('--long-terminal requires smoke --ctx 8192')
+    if args.terminal and args.action != 'smoke':
+        parser.error('--terminal requires smoke')
     if not 1024 <= args.port <= 65535:
         parser.error('Choose an unprivileged TCP port')
     if platform.system() != 'Darwin' or platform.machine() != 'arm64':

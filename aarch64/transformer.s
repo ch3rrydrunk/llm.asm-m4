@@ -3289,16 +3289,11 @@ transformer_forward_batch:
         bl      tfb_run
         PROF_E 1
         TRC_E   (TRC_K_PH+PH_QK)
-        ADDR    x9, tfb_mode                    // attention: sequences x heads
-        mov     x10, #TFB_MODE_ATTN
-        str     x10, [x9]
         mov     x0, x26
-        mov     x1, #0
+        mov     x1, x20
         ldr     x2, [sp, #TB_PACK]
         ldr     x3, [x19, #CTX_N_HEADS]
-        mul     x3, x3, x20
-        ldr     x9, [sp, #TB_PACK]
-        lsr     x9, x9, #32                     // even GQA ratio: pairs of heads
+        lsr     x9, x2, #32
         and     x9, x9, #1
         eor     x9, x9, #1
         lsr     x3, x3, x9
@@ -3306,7 +3301,18 @@ transformer_forward_batch:
         str     x9, [x10]
         PROF_B
         TRC_B   TRC_K_ATTN
-        bl      ga_attend
+        adrp    x9, g_q4_on
+        ldr     x9, [x9, :lo12:g_q4_on]
+        cbz     x9, .Ltb_att_dense
+        ldr     x4, [x19, #CTX_N_LAYERS]
+        sub     x4, x4, x28
+        ldr     x5, [sp, #TB_FULL]
+        ldr     x6, [sp, #TB_POS]
+        bl      q4_tb_attend
+        b       .Ltb_att_done
+.Ltb_att_dense:
+        bl      tfb_attend
+.Ltb_att_done:
         PROF_E 2
         TRC_E   TRC_K_ATTN
         ADDR    x10, ga_pair
@@ -3600,7 +3606,14 @@ transformer_forward_batch:
 2:
         ADDR    x9, tfb_nolm                    // prompt chunks: KV only, no logits
         ldr     x9, [x9]
-        cbnz    x9, 3f
+        cbz     x9, .Ltb_lm
+        ADDR    x9, g_mtp_depth
+        ldr     x9, [x9]
+        cbz     x9, 3f
+        mov     x0, #QS_COMB
+        bl      q4_run
+        b       3f
+.Ltb_lm:
         Q4_TB   3, 9102f
         mov     x0, #PH_RES_FIN
         PROF_B
@@ -4894,6 +4907,9 @@ gqa_attn_range:
         ldr     x17, [sp, #GA_RB]               // bytes of a cached row
         ADDR    x16, g_kv_f16
         ldr     x16, [x16]                      // 1: --kv f16, 2: --kv q8
+        ADDR    x5, q4_att_cells
+        ldr     x5, [x5]
+        mov     x6, x24
         madd    x24, x26, x17, x24              // k of t0
         ldr     x12, [sp, #GA_T1]
         ldr     s12, [sp, #GA_SCALE]
@@ -4902,6 +4918,10 @@ gqa_attn_range:
 .Lgp_t:
         cmp     x26, x12
         b.hi    .Lgp_soft
+        cbz     x5, .Lgp_k_row
+        ldr     w7, [x5, x26, lsl #2]
+        madd    x24, x7, x17, x6
+.Lgp_k_row:
         movi    v16.2d, #0
         movi    v17.2d, #0
         movi    v18.2d, #0
@@ -5035,6 +5055,9 @@ gqa_attn_range:
         ldr     x17, [sp, #GA_RB]               // bytes of a cached row
         ADDR    x16, g_kv_f16
         ldr     x16, [x16]                      // 1: --kv f16, 2: --kv q8
+        ADDR    x5, q4_att_cells
+        ldr     x5, [x5]
+        mov     x4, x11
         madd    x11, x9, x17, x11               // v of t0
         mov     x10, #0                         // column byte offset
 .Lgp_vc:
@@ -5058,9 +5081,14 @@ gqa_attn_range:
         lsr     x13, x20, #2                    // q8: from the block's int8 to
         add     x13, x13, x10, lsr #6           // its scale, head_dim + 2 * block
         sub     x13, x13, x24                   // - the column offset
+        add     x6, x4, x24
         add     x24, x11, x24
         ldr     x26, [sp, #GA_T0]
 .Lgp_vt:
+        cbz     x5, .Lgp_v_row
+        ldr     w7, [x5, x26, lsl #2]
+        madd    x24, x7, x17, x6
+.Lgp_v_row:
         cbnz    x16, .Lgp_vth
         ldp     q0, q1, [x24]
         ldp     q2, q3, [x24, #32]
@@ -6634,6 +6662,16 @@ gb_v_tiled:
 // and each sequence's counts are set from its own chunk count.
 // The count of head h sits in the slot of (h, chunk 0), after max and sum.
 // ----------------------------------------------------------------------------
+
+        .type tfb_attend, %function
+tfb_attend:
+        ADDR    x9, tfb_mode
+        mov     x10, #TFB_MODE_ATTN
+        str     x10, [x9]
+        mul     x3, x3, x1
+        mov     x1, #0
+        b       ga_attend
+        .size tfb_attend, . - tfb_attend
 
         .type ga_attend, %function
 ga_attend:

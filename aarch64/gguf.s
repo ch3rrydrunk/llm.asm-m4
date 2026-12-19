@@ -166,7 +166,8 @@
                                                 // Qwen3 attention in every layer, experts without a
                                                 // shared one; its keys read as the qwen35moe ones
         .equ    GG_Q4X,         976             // 1: general.architecture qwen4exp (GG_MOE 1, GG_ARCH 2)
-        .equ    GG_SIZE,        984
+        .equ    GG_MTP,         984
+        .equ    GG_SIZE,        992
         // tensor record (gg_tens): layer * TN_PER_LAYER + kind; then the embedding, the final norm
         .equ    TN_OFF,         0               // offset in the data section
         .equ    TN_TYPE,        8
@@ -187,7 +188,22 @@
         .equ    TN_OHCN,        TN_EMB + 8      // qwen4exp: output_hc_norm, output_hc_down,
         .equ    TN_OHCD,        TN_EMB + 9      // output_hc_up (the hyper-connection mixer
         .equ    TN_OHCU,        TN_EMB + 10     // before the LM head)
-        .equ    TN_COUNT,       TN_EMB + 11
+        .equ    TN_MTP,         TN_EMB + 11
+        .equ    K_EHP,          72
+        .equ    K_ENORM,        73
+        .equ    K_HNORM,        74
+        .equ    K_MTP_HCN,      75
+        .equ    K_MTP_HCD,      76
+        .equ    K_MTP_HCU,      77
+        .equ    TN_COUNT,       TN_MTP + K_MTP_HCU + 1
+        .equ    MTP_ENORM,      0
+        .equ    MTP_HNORM,      8
+        .equ    MTP_EHP,       16
+        .equ    MTP_EHP_WT,    24
+        .equ    MTP_HEAD,      32
+        .equ    MTP_LT,        64
+        .equ    MTP_Q4L,       MTP_LT + LT_STRIDE
+        .equ    MTP_SIZE,      MTP_Q4L + Q4L_STRIDE
         // qwen4exp's tensor kinds (gg_suffixes 54..71)
         .equ    K_HCAN,         54              // hc_attn_norm, hc_attn_down_inject, hc_attn_up
         .equ    K_HCAD,         55
@@ -799,7 +815,7 @@ gg_alias_q4:
 // heads of 32..256 in blocks of 32, one compress ratio above 1 for the indexer's layers that
 // divides top_k, n-grams of 2..8 with (ngram - 1) * heads_per_ngram <= 32 heads, a PLE conv
 // kernel of 4, one PLE layer, a recurrent one; the layer types as full_attention_interval
-// gives them. The MTP blocks (nextn_predict_layers) are not run: GG_BLOCKS is the trunk.
+// gives them.
 gg_q4_check:
         stp     x29, x30, [sp, #-16]!
         mov     x29, sp
@@ -870,6 +886,15 @@ gg_q4_check:
         // the trunk: block_count less the MTP blocks; the layer types and compress ratios
         ldr     x12, [x10, #(Q4K_NEXTN * 8)]
         ldr     x13, [x20, #GG_BLOCKS]
+        ldr     x11, [x20, #GG_MTP]
+        cbz     x11, 21f
+        cmp     x12, #1
+        b.ne    .Lq4_mtp_count
+        cmp     x13, #2
+        b.lo    .Lq4_mtp_count
+        cmp     x13, #(MODEL_MAX_LAYERS + 1)
+        b.hi    .Lq4_mtp_count
+21:
         subs    x13, x13, x12
         b.ls    9f
         str     x13, [x20, #GG_BLOCKS]
@@ -917,6 +942,21 @@ gg_q4_check:
         cmp     x17, #1
         b.ls    9f
         str     x17, [x10, #(Q4K_CR * 8)]
+        ldr     x11, [x20, #GG_MTP]
+        cbz     x11, 6f
+        ldr     x9, [x10, #(Q4K_NREC * 8)]
+        cmp     x9, x13
+        b.ls    .Lq4_mtp_attention
+        ldr     x9, [x10, #(Q4K_NCR * 8)]
+        cmp     x9, x13
+        b.ls    .Lq4_mtp_attention
+        ldrb    w9, [x15, x13]
+        cbnz    w9, .Lq4_mtp_attention
+        ldrb    w9, [x16, x13]
+        cmp     x9, x17
+        b.ne    .Lq4_mtp_attention
+        str     x13, [x20, #GG_MTP]
+6:
         ldr     x9, [x10, #(Q4K_TOPK * 8)]
         cbz     x9, 9f
         udiv    x11, x9, x17
@@ -931,6 +971,10 @@ gg_q4_check:
         FAIL    gg_e_q4keys
 9:
         FAIL    gg_e_q4shape
+.Lq4_mtp_count:
+        FAIL    gg_e_mtp_count
+.Lq4_mtp_attention:
+        FAIL    gg_e_mtp_attention
 
 // gg_strlen(x0 NUL-terminated) -> x0. Leaf; clobbers x9, x10.
 gg_strlen:
@@ -1006,6 +1050,9 @@ gg_parse:
         b.lo    1b
         mov     x9, sp
         str     x9, [x20, #GG_SP]
+        ADDR    x9, g_q4k
+        str     xzr, [x9, #(Q4K_HAVE * 8)]
+        str     xzr, [x9, #(Q4K_NEXTN * 8)]
         ADDR    x9, gg_tens
         ADDR    x10, gg_tens_end
 2:
@@ -2044,8 +2091,8 @@ gg_parse:
         add     x25, x25, #1
         b       31b
 5:
-        cmp     x24, #MODEL_MAX_LAYERS          // per layer: compress ratios (numbers), recurrent
-        b.hi    .Lkv_type                       // layers (BOOL), a byte each
+        cmp     x24, #(MODEL_MAX_LAYERS + 1)
+        b.hi    .Lkv_type
         mov     x9, #Q4K_NCR
         ADDR    x26, g_q4cr
         cmp     x27, #(190 - KEY_Q4X)
@@ -2086,8 +2133,20 @@ gg_parse:
 .Lkv_type:
         ldr     x0, [x20, #GG_KIDX]
         b       gg_fail_key
+.Lkv_mtp_depth:
+        FAIL    gg_e_mtp_depth
+.Lkv_mtp_arch:
+        FAIL    gg_e_mtp_arch
 .Lkv_done:
-        ldr     x9, [x20, #GG_Q4X]              // qwen4exp: its own keys, the shape qwen4.inc runs
+        ldr     x9, [x20, #GG_Q4X]
+        ADDR    x10, g_mtp_depth
+        ldr     x10, [x10]
+        cbz     x10, 2f
+        cmp     x10, #2
+        b.hi    .Lkv_mtp_depth
+        cbz     x9, .Lkv_mtp_arch
+        str     x10, [x20, #GG_MTP]
+2:
         cbz     x9, 1f
         bl      gg_q4_check
 1:
@@ -3113,7 +3172,7 @@ gg_classify:
         add     x13, x13, #1
         add     x11, x11, #1
         cmp     x21, #MODEL_MAX_LAYERS
-        b.hs    7f
+        b.hi    7f
         b       2b
 3:
         cbz     x13, 7f
@@ -3140,6 +3199,19 @@ gg_classify:
         b       4b
 5:
         ldr     x9, [sp], #16
+        ADDR    x10, g_gg
+        ldr     x10, [x10, #GG_MTP]
+        cbz     x10, 51f
+        cmp     x10, x9
+        b.ne    51f
+        mov     x9, #TN_MTP
+        add     x9, x9, x21
+        b       8f
+51:
+        cmp     x9, #MODEL_MAX_LAYERS
+        b.hs    7f
+        cmp     x21, #TN_PER_LAYER
+        b.hs    7f
         mov     x10, #TN_PER_LAYER
         madd    x9, x9, x10, x21
         b       8f
@@ -3174,8 +3246,7 @@ gg_tensor:
         ADDR    x20, gg_tens
         madd    x20, x19, x9, x20
         ldr     x9, [x20, #TN_SEEN]
-        ADDR    x21, gg_m_missing
-        cbz     x9, 8f
+        cbz     x9, .Lgg_tensor_missing
         ldr     x10, [x20, #TN_TYPE]
         mov     x22, #0
         mov     x23, #0
@@ -3329,6 +3400,12 @@ gg_tensor:
         cbnz    w11, 51b
         ADDR    x0, ld_msg
         b       gg_fail
+.Lgg_tensor_missing:
+        mov     x9, #TN_MTP
+        cmp     x19, x9
+        ADDR    x21, gg_m_mtp_missing
+        b.hs    8f
+        ADDR    x21, gg_m_missing
 8:
         bl      gg_tname
         ADDR    x0, gg_m_tensor
@@ -3388,9 +3465,18 @@ gg_tname:
         add     x9, x9, #24
         b       5b
 6:
+        mov     x9, #TN_MTP
+        cmp     x19, x9
+        b.lo    61f
+        sub     x11, x19, x9
+        ADDR    x10, g_gg
+        ldr     x10, [x10, #GG_MTP]
+        b       62f
+61:
         mov     x9, #TN_PER_LAYER
-        udiv    x10, x19, x9                    // layer
-        msub    x11, x10, x9, x19               // kind
+        udiv    x10, x19, x9
+        msub    x11, x10, x9, x19
+62:
         ADDR    x12, gg_name
         mov     w13, #0x6c62
         movk    w13, #0x2e6b, lsl #16
@@ -3689,6 +3775,34 @@ gg_tname:
         ldr     x11, [sp, #PL_SAVE]
         str     x11, [sp, #PL_FMT]
 902:
+.endm
+
+.macro  Q4MAT kind, mreg, kreg, off, wt
+        PLAN_SEG 0, \kind, \mreg, \kreg
+        mov     x0, \mreg
+        mov     x1, \kreg
+        add     x2, x24, #\off
+        mov     x3, #1
+        bl      gg_add_mat
+        strb    w0, [x24, #\wt]
+.endm
+
+.macro  Q4NORM kind, off
+        add     x0, x23, #\kind
+        ADDR    x9, gg_tens
+        mov     x10, #TN_SIZE
+        madd    x9, x0, x10, x9
+        ldr     x9, [x9, #TN_SEEN]
+        cmp     x9, #3
+        mov     x1, #GG_TYPE_F32
+        csel    x2, x25, x26, eq
+        csel    x3, x28, xzr, eq
+        lsl     x4, x26, #2
+        bl      gg_tensor
+        lsl     x1, x26, #2
+        add     x2, x24, #\off
+        bl      ld_add_item
+        cbnz    x0, .Lgp_range
 .endm
 
 // fast mode (g_gg_q6), not Qwen3.5: a one-run matrix at sp that is Q6_K
@@ -5125,6 +5239,7 @@ gg_plan:
         ADDR    x10, ld_desc
         madd    x10, x22, x9, x10
         ldr     w9, [x10, #DESC_TYPE]
+.Lgp35_type:
         str     x9, [x24, #LT_TYPE]
         mov     w9, #LT_WT_FUSED
         strb    w9, [x24, #LT_WT_V]
@@ -5251,6 +5366,41 @@ gg_plan:
         ldr     x9, [x19, #CTX_N_LAYERS]
         cmp     x22, x9
         b.lo    .Lgp35
+        b.hi    .Lgp35_nextn
+        ldr     x9, [x20, #GG_MTP]
+        cbz     x9, .Lgp_emb
+        ADDR    x24, g_mtp
+        mov     x9, x24
+        add     x10, x24, #MTP_SIZE
+1:
+        stp     xzr, xzr, [x9], #16
+        cmp     x9, x10
+        b.lo    1b
+        add     x24, x24, #MTP_LT
+        mov     x23, #TN_MTP
+        mov     x9, #0
+        b       .Lgp35_type
+.Lgp35_nextn:
+        ADDR    x24, g_mtp
+        mov     x23, #TN_MTP
+        ADDR    x9, g_q4k
+        ldr     x28, [x9, #(Q4K_HC * 8)]
+        ldr     x27, [x9, #(Q4K_LR * 8)]
+        mul     x26, x28, x25
+        PLAN_VECF K_ENORM, x25, MTP_ENORM
+        PLAN_VECF K_HNORM, x26, MTP_HNORM
+        lsl     x21, x25, #1
+        PLAN_SEG 0, K_EHP, x25, x21
+        mov     x0, x25
+        mov     x1, x21
+        add     x2, x24, #MTP_EHP
+        mov     x3, #1
+        bl      gg_add_mat
+        str     x0, [x24, #MTP_EHP_WT]
+        add     x24, x24, #MTP_HEAD
+        Q4NORM  K_MTP_HCN, 0
+        Q4MAT   K_MTP_HCD, x27, x26, 8, 24
+        Q4MAT   K_MTP_HCU, x26, x27, 16, 25
         b       .Lgp_emb
 .Lgp_range:
         FAIL    me_range
@@ -5611,15 +5761,6 @@ gg_add_proj:
 // key / value matrices, three norms and its conv weights (F16, as in the file).
 // Matrices keep Q8_0 and Q4_K; other types become Q8_0 rows (gg_add_mat, PLAN_SEG).
 // x24 = the q4_lt entry, x25 = dim, x26 = hc * dim, x27 = low rank, x28 = hc.
-.macro  Q4MAT kind, mreg, kreg, off, wt
-        PLAN_SEG 0, \kind, \mreg, \kreg
-        mov     x0, \mreg
-        mov     x1, \kreg
-        add     x2, x24, #\off
-        mov     x3, #1
-        bl      gg_add_mat
-        strb    w0, [x24, #\wt]
-.endm
 gg_plan_q4:
         stp     x29, x30, [sp, #-80]!
         mov     x29, sp
@@ -5629,19 +5770,27 @@ gg_plan_q4:
         stp     x27, x28, [sp, #64]
         sub     sp, sp, #PL_SIZE
         stp     xzr, xzr, [sp, #PL_GRP]
+        ldr     x9, [x19, #CTX_N_LAYERS]
+        cmp     x22, x9
+        b.eq    21f
         ADDR    x24, q4_lt
         mov     x9, #Q4L_STRIDE
         madd    x24, x22, x9, x24
+        b       22f
+21:
+        ADDR    x24, g_mtp
+        add     x24, x24, #MTP_Q4L
+22:
         ldr     x25, [x19, #CTX_DIM]
         ADDR    x9, g_q4k
         ldr     x28, [x9, #(Q4K_HC * 8)]
         ldr     x27, [x9, #(Q4K_LR * 8)]
         mul     x26, x28, x25
         add     x21, x27, x28                   // rows of down_inject
-        PLAN_VECF K_HCAN, x26, Q4L_HCAN
+        Q4NORM  K_HCAN, Q4L_HCAN
         Q4MAT   K_HCAD, x21, x26, Q4L_HCAD, Q4L_WT_HCAD
         Q4MAT   K_HCAU, x26, x27, Q4L_HCAU, Q4L_WT_HCAU
-        PLAN_VECF K_HCFN, x26, Q4L_HCFN
+        Q4NORM  K_HCFN, Q4L_HCFN
         Q4MAT   K_HCFD, x21, x26, Q4L_HCFD, Q4L_WT_HCFD
         Q4MAT   K_HCFU, x26, x27, Q4L_HCFU, Q4L_WT_HCFU
         ADDR    x9, g_q4rec
@@ -5719,7 +5868,7 @@ gg_plan_q4g:
         ldr     x28, [x9, #(Q4K_HC * 8)]
         ldr     x27, [x9, #(Q4K_LR * 8)]
         mul     x26, x28, x25
-        PLAN_VECF (TN_OHCN - TN_EMB), x26, 0
+        Q4NORM  (TN_OHCN - TN_EMB), 0
         Q4MAT   (TN_OHCD - TN_EMB), x27, x26, 8, 24
         Q4MAT   (TN_OHCU - TN_EMB), x26, x27, 16, 25
         add     sp, sp, #PL_SIZE
@@ -8371,11 +8520,16 @@ gg_m_key1:      .asciz  "error: GGUF metadata key "
 gg_m_key2:      .asciz  " is missing or has an unexpected type"
 gg_m_tensor:    .asciz  "error: GGUF tensor "
 gg_m_missing:   .asciz  " is missing"
+gg_m_mtp_missing: .asciz " is missing; use a Qwen4 GGUF with the full draft block or disable MTP"
 gg_m_shape:     .asciz  " does not have the shape the model's dimensions give"
 gg_m_type:      .asciz  " has type "
 gg_m_type2:     .asciz  ", which is not supported\n"
 gg_e_meta:      .asciz  "error: GGUF metadata is malformed, or the file ends inside it\n"
 gg_e_q4keys:    .asciz  "error: Qwen4 GGUF file without its hyper-connection, indexer or PLE keys\n"
+gg_e_mtp_depth: .asciz  "error: Qwen4 MTP depth must be 0, 1 or 2\n"
+gg_e_mtp_arch:  .asciz  "error: MTP needs a qwen4exp GGUF with its draft block; disable MTP for this model\n"
+gg_e_mtp_count: .asciz  "error: MTP needs qwen4exp.nextn_predict_layers = 1 and room for the final draft block; use the complete Qwen4 GGUF or disable MTP\n"
+gg_e_mtp_attention: .asciz "error: the Qwen4 MTP block needs a non-recurrent entry in attention.recurrent_layers and the trunk QSA ratio in attention.compress_ratios\n"
 gg_e_q4shape:   .asciz  "error: unsupported Qwen4 shape (needs 2 to 8 hyper-connection streams, a low rank in blocks of 32 up to 4096, 1 to 16 indexer heads of 32 to 256 in blocks of 32, one compress ratio above 1 that divides top_k, n-grams of 2 to 8 with at most 32 PLE heads, PLE conv kernel 4, one PLE layer that is a DeltaNet layer)\n"
 gg_e_read:      .asciz  "error: cannot read the model file\n"
 gg_e_mem:       .asciz  "error: not enough memory for the model\n"
@@ -8472,7 +8626,13 @@ gg_suffixes:    .quad   gg_x0, gg_x1, gg_x2, gg_x3, gg_x4, gg_x5, gg_x6, gg_x7, 
                 .quad   gg_x41, gg_x42, gg_x43, gg_x44, gg_x45, gg_x46, gg_x47, gg_x48, gg_x49, gg_x50
                 .quad   gg_x51, gg_x52, gg_x53, gg_x54, gg_x55, gg_x56, gg_x57, gg_x58, gg_x59, gg_x60
                 .quad   gg_x61, gg_x62, gg_x63, gg_x64, gg_x65, gg_x66, gg_x67, gg_x68, gg_x69, gg_x70
-                .quad   gg_x71, 0
+                .quad   gg_x71, gg_x72, gg_x73, gg_x74, gg_x75, gg_x76, gg_x77, 0
+gg_x72:         .asciz  "nextn.eh_proj.weight"
+gg_x73:         .asciz  "nextn.enorm.weight"
+gg_x74:         .asciz  "nextn.hnorm.weight"
+gg_x75:         .asciz  "nextn.hc_head_norm.weight"
+gg_x76:         .asciz  "nextn.hc_head_down.weight"
+gg_x77:         .asciz  "nextn.hc_head_up.weight"
 // qwen4exp: the names of its global tensors (gg_classify, gg_tname): {name, length, record}
 gg_q4names:     .quad   gg_n_ohcn, 21, TN_OHCN, gg_n_ohcd, 21, TN_OHCD, gg_n_ohcu, 19, TN_OHCU, 0
 // FNV-1a (64 bit) of the Qwen4 chat templates the built-in one (arch_tpls 18) stands for
@@ -8560,7 +8720,10 @@ gg_gm_ffa:                                      // gemma4: feed_forward_length p
 gg_tens:
         .skip   TN_COUNT * TN_SIZE
 gg_tens_end:
-        .global g_q4k, g_q4rec, g_q4cr, q4_lt, g_q4g
+        .global g_q4k, g_q4rec, g_q4cr, q4_lt, g_q4g, g_mtp
+        .balign 16
+g_mtp:
+        .skip   MTP_SIZE
         .balign 16
 g_q4k:                                          // qwen4exp: its own keys (Q4K_*, constants.inc)
         .skip   Q4K_SIZE * 8

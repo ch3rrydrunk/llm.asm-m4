@@ -271,6 +271,24 @@ boot_json:
         ADRL    x0, s_j_nic
         bl      ob_s
         bl      nic_json
+        ADRL    x0, s_j_slots
+        bl      ob_s
+        bl      engine_slots
+        bl      ob_u
+        .irp    stat,mtp_depth,mtp_drafts,mtp_accepted,mtp_batches,slot_peak,ple_disk_size,reuse_prefix,reused_tokens
+        ADRL    x0, s_j_\stat
+        bl      ob_s
+        LDG     x0, g_\stat
+        bl      ob_u
+        .endr
+        ADRL    x0, s_j_hits
+        bl      ob_s
+        LDG     x0, ple_hits
+        bl      ob_u
+        ADRL    x0, s_j_misses
+        bl      ob_s
+        LDG     x0, ple_misses
+        bl      ob_u
         ADRL    x0, s_j_end
         bl      ob_s
         LEAVE
@@ -305,6 +323,17 @@ s_j_cpus:       .asciz "},\"cpus\":"
 s_j_threads:    .asciz ",\"threads\":"
 s_j_power:      .asciz ",\"power\":"
 s_j_nic:        .asciz ",\"nic\":"
+s_j_slots:          .asciz ",\"slots\":"
+s_j_slot_peak:      .asciz ",\"peak_active_slots\":"
+s_j_mtp_depth:      .asciz ",\"mtp_depth\":"
+s_j_mtp_drafts:     .asciz ",\"mtp_drafts\":"
+s_j_mtp_accepted:   .asciz ",\"mtp_accepted\":"
+s_j_mtp_batches:    .asciz ",\"mtp_batches\":"
+s_j_ple_disk_size:  .asciz ",\"ple_disk_bytes\":"
+s_j_reuse_prefix:  .asciz ",\"reuse_prefix\":"
+s_j_reused_tokens: .asciz ",\"reused_tokens\":"
+s_j_hits:           .asciz ",\"ple_hits\":"
+s_j_misses:         .asciz ",\"ple_misses\":"
 s_j_end:        .asciz "}\n"
 
         .section .data
