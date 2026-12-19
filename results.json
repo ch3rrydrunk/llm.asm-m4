@@ -1,0 +1,209 @@
+[
+  {
+    "launcher_seconds": 44.58,
+    "guest_ms": 39300,
+    "cpus": 6,
+    "threads": 6,
+    "model_file_bytes": 23664328800,
+    "guest_memory_bytes": {
+      "payload": 0,
+      "loaded": 30875639808,
+      "page_tables": 65536,
+      "engine": 1191182336,
+      "in_use_besides_payload": 1251053568,
+      "free": 1399717888
+    },
+    "responses": [
+      {
+        "prompt": "What is 17 + 25? Reply with only the number.",
+        "answer": "42",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 39,
+          "total_tokens": 41
+        },
+        "seconds": 3.245
+      },
+      {
+        "prompt": "What is the capital of Japan? Answer in one English word.",
+        "answer": "Tokyo",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 36,
+          "total_tokens": 38
+        },
+        "seconds": 1.06
+      }
+    ],
+    "streams": [
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 1.056,
+        "decode_tok_s": 35.92
+      },
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.469,
+        "decode_tok_s": 47.59
+      },
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.467,
+        "decode_tok_s": 47.1
+      }
+    ]
+  },
+  {
+    "launcher_seconds": 44.62,
+    "guest_ms": 39345,
+    "cpus": 6,
+    "threads": 6,
+    "model_file_bytes": 23664328800,
+    "guest_memory_bytes": {
+      "payload": 0,
+      "loaded": 30875639808,
+      "page_tables": 65536,
+      "engine": 1191182336,
+      "in_use_besides_payload": 1251053568,
+      "free": 1399717888
+    },
+    "responses": [
+      {
+        "prompt": "What is 17 + 25? Reply with only the number.",
+        "answer": "42",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 39,
+          "total_tokens": 41
+        },
+        "seconds": 2.348
+      },
+      {
+        "prompt": "What is the capital of Japan? Answer in one English word.",
+        "answer": "Tokyo",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 36,
+          "total_tokens": 38
+        },
+        "seconds": 0.747
+      }
+    ],
+    "streams": [
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.939,
+        "decode_tok_s": 37.07
+      },
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.481,
+        "decode_tok_s": 47.74
+      },
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.464,
+        "decode_tok_s": 47.2
+      }
+    ]
+  },
+  {
+    "launcher_seconds": 45.06,
+    "guest_ms": 39750,
+    "cpus": 6,
+    "threads": 6,
+    "model_file_bytes": 23664328800,
+    "guest_memory_bytes": {
+      "payload": 0,
+      "loaded": 30875639808,
+      "page_tables": 65536,
+      "engine": 1191182336,
+      "in_use_besides_payload": 1251053568,
+      "free": 1399717888
+    },
+    "responses": [
+      {
+        "prompt": "What is 17 + 25? Reply with only the number.",
+        "answer": "42",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 39,
+          "total_tokens": 41
+        },
+        "seconds": 3.486
+      },
+      {
+        "prompt": "What is the capital of Japan? Answer in one English word.",
+        "answer": "Tokyo",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 36,
+          "total_tokens": 38
+        },
+        "seconds": 0.919
+      }
+    ],
+    "streams": [
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 1.14,
+        "decode_tok_s": 36.42
+      },
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.464,
+        "decode_tok_s": 47.8
+      },
+      {
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.468,
+        "decode_tok_s": 47.19
+      }
+    ]
+  }
+]
