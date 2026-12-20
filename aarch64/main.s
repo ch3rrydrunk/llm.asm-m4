@@ -826,7 +826,13 @@ _start:
         ADDR    x23, g_ctx
         LDQ     w10, opt_worker
         cbz     w10, 2f
-        bl      ws_init                         // --slots: requests side by side
+        bl      ws_init
+        LDQ     x10, g_share_prefix
+        cbz     x10, worker_main
+        LDQ     x10, g_q4_on
+        cbz     x10, worker_main
+        LDQ     w0, w_nslots
+        bl      q4_fork_init
         b       worker_main
 2:
         LDQ     w10, opt_chat
@@ -3670,18 +3676,19 @@ ws_pf_cap:
         ldr     x0, [x9]
         cmp     x0, #WS_PF_SHARED
         b.ls    9f
-        ADDR    x9, w_nslots
-        ldr     w10, [x9]
+        LDQ     x13, g_share_prefix
+        LDQ     w10, w_nslots
         ADDR    x9, sl_tab
-        mov     x11, #0                         // busy slots
+        mov     x11, #0
 1:      cbz     x10, 8f
         ldr     w12, [x9, #SL_STATE]
-        cmp     w12, #0
-        cinc    x11, x11, ne
+        cmp     w12, w13
+        cinc    x11, x11, hi
         add     x9, x9, #SL_SZ
         sub     x10, x10, #1
         b       1b
-8:      cmp     x11, #1
+8:      add     x11, x11, x13
+        cmp     x11, #1
         b.ls    9f
         mov     x0, #WS_PF_SHARED
 9:      ret
@@ -3961,7 +3968,14 @@ ws_finish:
         mov     w0, #WT_DONE
         mov     x1, #40
         bl      w_send_tx
+        LDQ     x10, g_share_prefix
+        cbz     x10, .Lws_release_kv
+        mov     x0, x19
+        bl      q4_has_checkpoint
+        cbnz    x0, .Lws_release_done
+.Lws_release_kv:
         bl      tfb_kv_release
+.Lws_release_done:
         str     wzr, [x20, #SL_STATE]
         LDQ     w10, w_active
         sub     w10, w10, #1
@@ -4434,11 +4448,6 @@ wd_hidden:
         ret
         .size wd_hidden, . - wd_hidden
 
-// void ws_step(void): every slot reading its prompt reads one chunk of it
-// (or its last tokens, then picks its first token); then every generating
-// slot advances one token, all of them in one batched step.
-// x19 slot / index, x20 slot entry, x21 n_prompt / index, x22 tokens read,
-// x23 g_ctx, x24 chunk, x25 generating slots
         .type ws_step, %function
 ws_step:
         stp     x29, x30, [sp, #-96]!
@@ -4450,11 +4459,10 @@ ws_step:
         mov     x0, #1
         bl      mm_prompt_q6                       // --fast-prompt: slots reading prompts
         ADDR    x23, g_ctx
-        mov     x19, #0
+        LDQ     x26, g_share_prefix
+        LDQ     w25, w_nslots
+        LDQ     w19, ws_cursor
 .Lws_pf:
-        LDQ     w10, w_nslots
-        cmp     x19, x10
-        b.hs    .Lws_dec
         mov     x0, x19
         bl      ws_slot_ptr
         mov     x20, x0
@@ -4482,6 +4490,7 @@ ws_step:
         mov     x1, x21
         mov     x0, x19
         bl      q4_reuse
+        tbnz    x0, #63, .Lws_pf_defer
         str     x0, [x20, #SL_POS]
         str     x0, [x20, #SL_DONEP]
 .Lws_pf_tok:
@@ -4602,9 +4611,23 @@ ws_step:
 .Lws_pf_swap:
         mov     x0, #0
         bl      tfb_swap
+        cbz     x26, .Lws_pf_next
+        LDQ     w10, w_nslots
+        add     w11, w19, #1
+        cmp     w11, w10
+        csel    w11, wzr, w11, hs
+        STQ     w11, ws_cursor
+        b       .Lws_dec
+.Lws_pf_defer:
+        mov     x0, #0
+        bl      tfb_swap
 .Lws_pf_next:
+        LDQ     w10, w_nslots
         add     x19, x19, #1
-        b       .Lws_pf
+        cmp     x19, x10
+        csel    x19, xzr, x19, hs
+        subs    x25, x25, #1
+        b.ne    .Lws_pf
 
 .Lws_dec:
         mov     x0, #0
@@ -6385,6 +6408,8 @@ w_nslots:         .skip 4                       // --slots: slots in use (1: non
 w_active:         .skip 4                       // slots with a request
 w_slot:           .skip 4                       // slot of the frame being handled
 w_tag:            .skip 4                       // slot in the header of frames sent
+ws_cursor:        .skip 4
+        .balign 8
 ws_owner:         .skip WS_MAX * 8              // tfb slot -> worker slot, or -1
 ws_order:         .skip WS_MAX * 8              // generating slots of a step
 ws_pos:           .skip WS_MAX * 8

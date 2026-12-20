@@ -24,10 +24,16 @@ m4_setup:
         ldp x23, x24, [sp, #120]
         cmp x23, #2
         b.hi .Lfail
-        cmp x24, #3
+        cmp x24, #15
         b.hi .Lfail
-        lsr x9, x24, #1
-        STG x9, g_reuse_prefix
+        ubfx x9, x24, #3, #1
+        STG x9, g_metal_head
+        ubfx x9, x24, #2, #1
+        STG x9, g_share_prefix
+        ubfx x10, x24, #1, #1
+        cmp x9, x10
+        b.hi .Lfail
+        STG x10, g_reuse_prefix
         and x24, x24, #1
         STG x23, g_mtp_depth
         cbz x21, .Lfail
@@ -35,6 +41,23 @@ m4_setup:
         cbnz x9, .Lfail
         LDG x19, g_efi_systab
         ldr x19, [x19, #BOOT_SERVICES]
+        LDG x9, g_metal_head
+        cbz x9, .Lple
+        mov x0, #2
+        mov x1, #2
+        mov x2, #512
+        mov x9, #0x70000000
+        str x9, [sp, #120]
+        add x3, sp, #120
+        ldr x9, [x19, #ALLOCATE_PAGES]
+        blr x9
+        cbnz x0, .Lfail
+        mov x9, #0x70000000
+        ldar w10, [x9]
+        ldr w11, =0x34475055
+        cmp w10, w11
+        b.ne .Lfail
+.Lple:
         cbz x22, .Lfail
         lsr x9, x22, #34
         cbnz x9, .Lfail
@@ -141,7 +164,7 @@ disk_guid:
         .short 0xba0b, 0x11d2
         .byte 0x8e,0x4f,0x00,0xa0,0xc9,0x69,0x72,0x3b
 ple_name: .asciz "PLE.GGUF"
-m4_error: .asciz "\nM4: invalid disk descriptor, missing NVMe or unavailable PLE window\n"
+m4_error: .asciz "\nM4: check disk descriptor, NVMe, PLE window and Metal mailbox\n"
         .bss
         .balign 8
 m4_disk: .skip 8
@@ -151,4 +174,8 @@ g_mtp_depth: .skip 8
 g_ple_disk_size: .skip 8
         .global g_reuse_prefix
 g_reuse_prefix: .skip 8
+        .global g_share_prefix
+g_share_prefix: .skip 8
+        .global g_metal_head
+g_metal_head: .skip 8
 m4_media: .skip 4

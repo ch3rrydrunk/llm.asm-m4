@@ -20,7 +20,7 @@ macOS  ──  127.0.0.1:18084  ──  QEMU / Hypervisor.framework
                                         └── EL1    → inference + TCP/IP + HTTP
 ```
 
-The guest leaves UEFI boot services and runs its own kernel. It serves chat completions without a guest OS distribution, Python runtime or llama.cpp. QEMU provides the virtual devices. In this VM, inference runs on the CPU without Metal.
+The guest leaves UEFI boot services and runs its own kernel. It serves chat completions without a guest OS distribution, Python runtime or llama.cpp. QEMU provides the virtual devices.
 
 ## Quick start
 
@@ -89,6 +89,33 @@ After the [quick start](#quick-start), run `make smoke ARGS='--reuse-prefix --sl
 
 Read `/v1/internal/boot` with the current bearer token to see the guest settings and counters. For `Unexpected slot count, MTP depth or PLE backing`, compare `slots` and `mtp_depth` with your flags. Check that `ple_disk_bytes` equals the second shard's size for `ssd` and zero for `mapped`. For `Not all slots active`, compare `peak_active_slots` with `--slots`. If the memory guard stops the VM, reduce `--ctx` or `--slots`. If using `mapped`, try `--ple ssd`.
 
+### Share a system prompt across slots
+
+Use `--share-prefix` only for clients that trust each other. Response timing could reveal a cache hit. The flag enables `--reuse-prefix` and requires at least two slots. If requests share an eligible system prefix, one slot can process it and the others can copy the state. `shared_tokens` counts tokens copied across slots and is included in `reused_tokens`.
+
+### Try the Mac GPU
+
+The Metal helper requires macOS 15 or later.
+
+`--metal-head` sends individual output projections, including MTP drafts, to a [Metal helper](metal/bridge.m) on macOS. The helper uses the pinned model's Q8_0 output matrix. The VM exchanges 2,048 activations and 248,320 logits through shared memory. On completed Metal calls 1, 257, 513 and so on, the guest compares four logits at a time against the CPU result, stopping at the first bitwise mismatch or the end of the vector.
+
+A difference, unsupported shape, missing ready signal during inference or projection timeout switches the guest to CPU projection. A helper startup timeout aborts launch. If the helper exits during inference, the launcher stops the VM. Inspect `metal_calls`, `metal_checks`, `metal_errors` and `kv_bits` in the final smoke output. Omit `--metal-head` to run the projection on the CPU.
+
+### Compare three-slot configurations
+
+`test_shared.py` requires exactly three slots. The commands below use the default `--slots 3`.
+
+Use an isolated test machine for generated commands. Complete the quick start on an Apple silicon Mac with at least 64 GiB of memory and 10 logical CPUs. Start Docker and [pull the test image](#test-terminal-commands). Run from the repository root with the original [prefill-results.json](prefill-results.json). Its last run supplies the `jobs`, `csv` and `versions` answers and the long prefix counter.
+
+```sh
+make
+python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --reuse-prefix
+python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --share-prefix
+python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --share-prefix --metal-head
+```
+
+Each of the three `test_shared.py` commands starts a fresh VM after the launch checks pass. The test runs three concurrent terminal tasks with cold slots, with warm slots and after replacing one cached prompt. It compares responses with the archived outputs, checks prefix isolation and executes the generated commands in Docker. Look for `Smoke passed` at the end of each run.
+
 ## Test terminal commands
 
 Both benchmark flags require `smoke`. The optional [benchmark](terminal_bench.py) executes generated Bash commands in disposable Docker containers. Use an isolated test machine with Docker running. The harness sets `--network none` and requests no host directory mounts. Commands run as an unprivileged user with a read-only root filesystem, a temporary work directory and resource limits.
@@ -156,11 +183,11 @@ Median client-side decode was **47.19 tok/s** across all nine requests. The firs
 | [Main shard](aarch64/baremetal/platform/m4.s) | The launcher asks `cp -c` to clone the 23,664,328,800-byte file and pads the copy to a sector boundary. UEFI Disk I/O reads the copy through a second NVMe controller. |
 | [PLE](aarch64/qwen4.inc) | The guest looks up rows of the 11,520,258,240-byte shard by token history, in memory or through the [block driver](aarch64/baremetal/platform/ple_disk.s). |
 | [IQ4_XS](aarch64/iq4xs.inc) | A NEON decoder expands blocks of 256 weights for TIE's Q8 conversion path. The [test](test_iq4xs.py) compares generated blocks against a Python reference. |
-| HTTP | One slot, six vCPUs and 2,048 context tokens by default. The launcher generates a fresh bearer token and forwards a loopback port. Keep this experimental server local. |
+| HTTP | Three slots, six vCPUs and 2,048 context tokens by default. The launcher generates a fresh bearer token and forwards a loopback port. Keep the server local. |
 
 QEMU provides 34 GiB of guest RAM for `ssd` and 44 GiB for `mapped`. In mapped mode the launcher writes the 10.73 GiB PLE file into the memory image at offset 1 GiB. Guest memory capacity and sampled host RSS measure different things. Neither measures all memory used by virtualization and the filesystem cache.
 
-The [launcher](m4.py) samples system swap just after starting QEMU. It stops the VM if a sample shows at least 1 GiB of swap growth from that baseline or at least 39 GiB of QEMU RSS. A `kern.memorystatus_vm_pressure_level` sample of 4 or higher also stops the VM. Consecutive samples other than 1 trigger a stop once they span more than five seconds. Sampling can miss brief peaks.
+The [launcher](m4.py) samples system swap just after starting QEMU. It stops the VM if a sample shows at least 1 GiB of swap growth from that baseline or at least 39 GiB of combined RSS for QEMU and the optional Metal helper. A `kern.memorystatus_vm_pressure_level` sample of 4 or higher also stops the VM. Consecutive samples other than 1 trigger a stop once they span more than five seconds. Sampling can miss brief peaks.
 
 The guest reported `model check: unverified` and `no MODEL.CRC`. SHA-256 verification takes place on the host before staging.
 
@@ -168,7 +195,7 @@ When `g_tok_tpl == 18`, the [chat formatter](aarch64/baremetal/engine/asmllm.s) 
 
 ### Prompt batch limits
 
-Look for `prefill_max` in the JSON printed by a successful `make smoke`. The [default value](aarch64/constants.inc) of `TFB_PF_MAX` is 128. With multiple slots configured, the [worker](aarch64/main.s) caps the first batch at 16 tokens when no prefix was restored. The same cap applies while two or more slots are busy.
+Read `prefill_max` in `/v1/internal/boot`. The [default value](aarch64/constants.inc) of `TFB_PF_MAX` is 128. With multiple slots configured, the [worker](aarch64/main.s) caps the first batch at 16 tokens when no prefix was restored. Without `--share-prefix`, two or more slots in a nonzero state trigger the same cap. With `--share-prefix`, the worker processes at most one prompt chunk per round and caps subsequent chunks at 16 tokens if at least one slot is in state 2 or higher.
 
 ## Origins
 

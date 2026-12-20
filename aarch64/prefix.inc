@@ -1,4 +1,6 @@
-        .equ    Q4P_SHIFT,       5
+        .equ    Q4P_SHIFT,       6
+        .equ    Q4P_KV,         32
+        .equ    Q4P_PROMPT,     48
         .equ    Q4P_N,          16
         .equ    Q4P_FLAGS,      24
         .equ    Q4P_VALID,       2
@@ -74,38 +76,65 @@ q4_reuse:
         b.lo    .Lq4p_no_candidate
         cmp     x2, #0
         cset    x2, ne
-        ldp     x5, x6, [x9, #Q4P_N]
-        orr     x7, x2, #Q4P_VALID
+        mov     x15, x0
+        mov     x16, x9
+        mov     x17, #-1
+.Lq4p_probe:
+        ldp     x5, x6, [x16, #Q4P_N]
+        and     x7, x6, #1
         cmp     x4, x5
-        ccmp    x6, x7, #0, eq
-        b.ne    .Lq4p_miss
-        ldr     x13, [x9]
+        ccmp    x7, x2, #0, eq
+        b.ne    .Lq4p_next
+        ldr     x14, [x16]
+        tbnz    x6, #Q4P_VALID_BIT, .Lq4p_compare
+        cmp     x15, x0
+        b.eq    .Lq4p_next
+        ldr     x14, [x16, #Q4P_PROMPT]
+.Lq4p_compare:
         mov     x12, x11
-        mov     x14, x13
         mov     x5, x4
 .Lq4p_match_ids:
         ldp     x6, x7, [x12], #16
-        ldp     x15, x16, [x14], #16
-        cmp     x6, x15
-        ccmp    x7, x16, #0, eq
-        b.ne    .Lq4p_miss
+        ldp     x8, x10, [x14], #16
+        cmp     x6, x8
+        ccmp    x7, x10, #0, eq
+        b.ne    .Lq4p_next
         subs    x5, x5, #4
         b.ne    .Lq4p_match_ids
         ldr     w6, [x12]
         ldr     w7, [x14]
         cmp     w6, w7
-        b.ne    .Lq4p_miss
-
-        stp     x29, x30, [sp, #-48]!
+        b.ne    .Lq4p_next
+        ldr     x6, [x16, #Q4P_FLAGS]
+        tbz     x6, #Q4P_VALID_BIT, .Lq4p_wait
+        stp     x29, x30, [sp, #-64]!
         mov     x29, sp
         stp     x19, x20, [sp, #16]
         stp     x21, x22, [sp, #32]
+        stp     x23, x24, [sp, #48]
         mov     x19, x4
         mov     x20, x11
+        mov     x23, x0
+        mov     x24, x14
+        cmp     x0, x15
+        b.eq    .Lq4p_restore
+        stp     x19, x2, [x9, #Q4P_N]
+        add     x0, x16, #Q4P_KV
+        mov     x1, x15
+        mov     x4, x2
+        mov     x2, x23
+        mov     x3, x19
+        bl      q4_fork_rows
+        ADDR    x9, g_shared_tokens
+        ldr     x10, [x9]
+        add     x10, x10, x19
+        str     x10, [x9]
+.Lq4p_restore:
         ADDR    x21, q4_tokh
+        mov     x0, x23
         add     x21, x21, x0, lsl #10
         and     x22, x19, #255
-        add     x0, x14, #16
+        add     x0, x24, #16
         mov     x1, #0
         bl      q4_prefix_state
         cmp     x19, #256
@@ -125,14 +154,42 @@ q4_reuse:
         lsl     x2, x22, #2
         bl      q4_prefix_copy
 .Lq4p_count:
+        mov     x0, x23
+        mov     x1, x19
+        bl      q4_capture
         ADDR    x9, g_reused_tokens
         ldr     x10, [x9]
         add     x10, x10, x19
         str     x10, [x9]
         mov     x0, x19
+        ldp     x23, x24, [sp, #48]
         ldp     x21, x22, [sp, #32]
         ldp     x19, x20, [sp, #16]
-        ldp     x29, x30, [sp], #48
+        ldp     x29, x30, [sp], #64
+        ret
+.Lq4p_next:
+        cmp     x15, x0
+        b.ne    .Lq4p_scan
+        ADDR    x5, g_share_prefix
+        ldr     x5, [x5]
+        cbz     x5, .Lq4p_miss
+        ADDR    x5, g_ctx
+        ldp     x6, x7, [x5, #CTX_BUF_K_CACHE]
+        stp     x6, x7, [x9, #Q4P_KV]
+        str     x11, [x9, #Q4P_PROMPT]
+.Lq4p_scan:
+        add     x17, x17, #1
+        cmp     x17, x0
+        cinc    x17, x17, eq
+        cmp     x17, #MTP_S_COUNT
+        b.hs    .Lq4p_miss
+        mov     x15, x17
+        ADDR    x16, q4_prefix_slots
+        add     x16, x16, x15, lsl #Q4P_SHIFT
+        b       .Lq4p_probe
+.Lq4p_wait:
+        stp     xzr, xzr, [x9, #Q4P_N]
+        mov     x0, #-1
         ret
 .Lq4p_no_candidate:
         mov     x4, #0
@@ -223,6 +280,15 @@ q4_capture:
         ret
         .size   q4_capture, . - q4_capture
 
+        .global q4_has_checkpoint
+q4_has_checkpoint:
+        ADDR    x9, q4_prefix_slots
+        add     x9, x9, x0, lsl #Q4P_SHIFT
+        ldr     x0, [x9, #Q4P_FLAGS]
+        ands    x0, x0, #Q4P_VALID
+        b.eq    .Lq4p_abandon
+        ret
+
         .global q4_forget
         .type   q4_forget, %function
 q4_forget:
@@ -276,4 +342,6 @@ q4_prefix_slots: .skip MTP_S_COUNT << Q4P_SHIFT
         .global g_reused_tokens
         .balign 8
 g_reused_tokens: .skip 8
+        .global g_shared_tokens
+g_shared_tokens: .skip 8
         .text

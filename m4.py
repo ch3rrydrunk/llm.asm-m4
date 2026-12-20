@@ -1,5 +1,6 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 import ctypes
 import hashlib
 import http.client
@@ -52,7 +53,7 @@ def prepare(d, model, ple, token, args):
             ram.seek(GIB)
             shutil.copyfileobj(source, ram, 8 << 20)
             ram.truncate(RAM * GIB)
-    flags = int(ssd) | (args.reuse_prefix << 1)
+    flags = int(ssd) | (args.reuse_prefix << 1) | (args.share_prefix << 2) | (args.metal_head << 3)
     (d / 'MODEL.BIN').write_bytes(struct.pack('<QQQQ', size, ple.stat().st_size, args.mtp, flags))
     (d / 'LLM.CFG').write_text(f'mode=server\nname={MODEL}\nmodel=MODEL.BIN\nport=8080\n'
                                f'threads={args.cpus}\nslots={args.slots}\nctx={args.ctx}\nmetadata=off\n'
@@ -64,14 +65,48 @@ def prepare(d, model, ple, token, args):
     sp.run(['mcopy', *fs, 'LLM.CFG', 'MODEL.BIN', '::/'], cwd=d, check=True)
 
 
+@contextmanager
+def metal_bridge(d):
+    sp.run(['make', '-s', 'build/metal-head'], cwd=ROOT, check=True)
+    with (d / 'mailbox').open('xb') as f:
+        f.truncate(128 << 20)
+    with sp.Popen([ROOT / 'build/metal-head', 'weights.raw', 'mailbox', ROOT / 'metal/exact.metal'],
+                  cwd=d, stdout=sp.PIPE, text=True, stdin=sp.DEVNULL) as bridge:
+        try:
+            with selectors.DefaultSelector() as events:
+                events.register(bridge.stdout, selectors.EVENT_READ)
+                if not events.select(30):
+                    raise TimeoutError('Metal initialization timed out')
+            status = bridge.stdout.readline().strip()
+            if not status.startswith('READY '):
+                raise RuntimeError('Metal helper failed to initialize')
+            print(status, flush=True)
+            yield bridge
+        finally:
+            bridge.terminate()
+
+
 def command(args, firmware):
-    if args.ple == 'ssd':
-        memory = ['-machine', 'virt,gic-version=3', '-m', '34G',
-                  '-drive', 'if=none,id=ple,format=raw,file=ple.raw,readonly=on',
-                  '-device', 'virtio-blk-pci,drive=ple,disable-legacy=on']
+    ssd = args.ple == 'ssd'
+    size = 34 if ssd else RAM
+    memory = ['-m', f'{size}G']
+    if args.metal_head:
+        high = 'memory-backend-ram' if ssd else 'memory-backend-file,mem-path=ram,offset=896M,share=off'
+        memory += ['-machine', 'virt,gic-version=3',
+                   '-object', 'memory-backend-ram,id=low,size=768M',
+                   '-object', 'memory-backend-file,id=metal,mem-path=mailbox,share=on,size=128M',
+                   '-object', f'{high},id=high,size={size * 1024 - 896}M',
+                   '-numa', f'node,nodeid=0,memdev=low,cpus=0-{args.cpus - 1}',
+                   '-numa', 'node,nodeid=1,memdev=metal',
+                   '-numa', 'node,nodeid=2,memdev=high']
+    elif ssd:
+        memory += ['-machine', 'virt,gic-version=3']
     else:
-        memory = ['-object', f'memory-backend-file,id=mem,mem-path=ram,size={RAM}G,share=off',
-                  '-machine', 'virt,gic-version=3,memory-backend=mem', '-m', f'{RAM}G']
+        memory += ['-object', f'memory-backend-file,id=mem,mem-path=ram,size={RAM}G,share=off',
+                   '-machine', 'virt,gic-version=3,memory-backend=mem']
+    if ssd:
+        memory += ['-drive', 'if=none,id=ple,format=raw,file=ple.raw,readonly=on',
+                   '-device', 'virtio-blk-pci,drive=ple,disable-legacy=on']
     return ['qemu-system-aarch64', '-accel', 'hvf', '-cpu', 'host', '-smp', str(args.cpus),
             *memory, '-bios', firmware,
             '-drive', 'if=none,id=esp,format=raw,file=boot.img,snapshot=on',
@@ -261,7 +296,7 @@ def swap_used():
     return struct.unpack_from('Q', usage, 16)[0]
 
 
-def serve(vm, args, token, key):
+def serve(vm, args, token, key, smoke_test, bridge):
     started = time.monotonic()
     ready = False
     tail = b''
@@ -273,14 +308,24 @@ def serve(vm, args, token, key):
     with selectors.DefaultSelector() as events, ThreadPoolExecutor(max_workers=1) as runner:
         events.register(vm.stdout, selectors.EVENT_READ)
         while True:
+            if bridge and bridge.poll() is not None:
+                vm.terminate()
+                raise RuntimeError('Metal helper stopped')
             if checks and checks.done():
                 checks.result()
+                stats = request_stats(args.port, token)
+                print(json.dumps({'final': stats}), flush=True)
+                if stats['share_prefix'] != int(args.share_prefix) or stats['metal_head'] != int(args.metal_head):
+                    raise RuntimeError('Guest flags differ from the launch options')
+                if stats['metal_errors'] or (bridge and not (stats['metal_checks'] and stats['metal_calls'])):
+                    raise RuntimeError('Metal output validation failed or projection did not run')
                 print(f'Smoke passed. Sampled peak RSS {peak/GIB:.2f} GiB', flush=True)
                 return
             now = time.monotonic()
             if now >= sample:
-                rss = sp.run(['ps', '-o', 'rss=', '-p', str(vm.pid)], capture_output=True).stdout.strip()
-                peak = max(peak, int(rss or 0) * 1024)
+                pids = f'{vm.pid},{bridge.pid}' if bridge else str(vm.pid)
+                rss = sp.run(['ps', '-o', 'rss=', '-p', pids], capture_output=True).stdout.split()
+                peak = max(peak, sum(map(int, rss)) * 1024)
                 pressure = int(sp.check_output(['sysctl', '-n', 'kern.memorystatus_vm_pressure_level']))
                 swap = max(0, swap_used() - initial_swap)
                 warning = None if pressure == 1 else (warning or now)
@@ -307,7 +352,7 @@ def serve(vm, args, token, key):
                 if args.action == 'smoke':
                     if b'prompt chunks: no memory' in tail:
                         raise RuntimeError('Insufficient memory for batched prompt processing')
-                    checks = runner.submit(smoke, args.port, token, args)
+                    checks = runner.submit(smoke_test, args.port, token, args)
                     continue
                 print(f'http://127.0.0.1:{args.port}/v1  Bearer token file: {key}', flush=True)
 
@@ -316,21 +361,27 @@ def interrupt(signum, frame):
     raise KeyboardInterrupt
 
 
-def main():
+def main(smoke_test=smoke):
     signal.signal(signal.SIGTERM, interrupt)
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['run', 'smoke'])
     parser.add_argument('--weights', type=Path, default=ROOT / 'weights')
     parser.add_argument('--port', type=int, default=18084)
-    parser.add_argument('--cpus', type=int, choices=range(1, 11), default=6)
+    parser.add_argument('--cpus', type=int, choices=range(1, 15), default=6)
+    parser.add_argument('--metal-head', action='store_true', help='Offload individual Qwen4 output projections to the Mac GPU')
     parser.add_argument('--slots', type=int, choices=range(1, 4), default=3)
     parser.add_argument('--mtp', type=int, choices=range(3), default=0)
     parser.add_argument('--ple', choices=['mapped', 'ssd'], default='mapped')
     parser.add_argument('--reuse-prefix', action='store_true', help='Retain the first prompt segment within each slot')
+    parser.add_argument('--share-prefix', action='store_true', help='Reuse matching system prefixes across slots in one trusted VM')
     parser.add_argument('--terminal', action='store_true', help='Run generated commands in isolated Docker containers during smoke')
     parser.add_argument('--long-terminal', action='store_true', help='Include Bash reference text in the Docker benchmark')
     parser.add_argument('--ctx', type=int, choices=[1024, 2048, 4096, 8192], default=2048)
     args = parser.parse_args()
+    if args.share_prefix:
+        if args.slots < 2:
+            parser.error('--share-prefix requires at least two slots')
+        args.reuse_prefix = True
     if args.long_terminal and (args.ctx != 8192 or args.action != 'smoke'):
         parser.error('--long-terminal requires smoke --ctx 8192')
     if args.terminal and args.action != 'smoke':
@@ -339,6 +390,8 @@ def main():
         parser.error('Choose an unprivileged TCP port')
     if platform.system() != 'Darwin' or platform.machine() != 'arm64':
         parser.error('Requires native Apple silicon macOS')
+    if args.cpus > int(sp.check_output(['sysctl', '-n', 'hw.logicalcpu'])):
+        parser.error('--cpus exceeds the host CPU count')
     if int(sp.check_output(['sysctl', '-n', 'hw.memsize'])) < 64 * GIB:
         parser.error('This profile requires at least 64 GiB')
     firmware = Path(sp.check_output(['brew', '--prefix', 'qemu'], text=True).strip()) / 'share/qemu/edk2-aarch64-code.fd'
@@ -355,9 +408,10 @@ def main():
         key = d / 'api.key'
         key.write_text(token + '\n')
         prepare(d, *paths, token, args)
-        with sp.Popen(command(args, firmware), cwd=d, stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.STDOUT) as vm:
+        with (metal_bridge(d) if args.metal_head else nullcontext()) as bridge, \
+                sp.Popen(command(args, firmware), cwd=d, stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.STDOUT) as vm:
             try:
-                serve(vm, args, token, key)
+                serve(vm, args, token, key, smoke_test, bridge)
             finally:
                 vm.terminate()
                 try:

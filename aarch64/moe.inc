@@ -536,6 +536,7 @@ moe_pick:
 // token's FFN is the bytes of moe_ffn's.
 // x19 g_ctx, x20 E, x21 K, x22 F, x23 dim, x24 N, x27 entry
 // ----------------------------------------------------------------------------
+        .equ    TM_Q4_X,        104
         .equ    TM_FRAME,       112
         .type tfb_moe, %function
 tfb_moe:
@@ -621,6 +622,21 @@ tfb_moe:
         cmp     x25, x24
         b.lo    1b
 
+        .ifdef  BM_KV
+        str     xzr, [sp, #TM_Q4_X]
+        ldrb    w9, [x27, #LT_MOE_WT_GU]
+        cmp     w9, #2
+        b.ne    .Ltm_shared
+        ADDR    x9, q4kb_on
+        ldr     x9, [x9]
+        cbz     x9, .Ltm_shared
+        ADDR    x0, moe_qx
+        str     x0, [sp, #TM_Q4_X]
+        mov     x1, x23
+        mov     x2, x24
+        bl      q4kb_moe_save
+.Ltm_shared:
+        .endif
         // b. the shared expert: gate | up on PH_POST's quantized xb, silu,
         // down into moe_bsh[t] (qwen3moe: none)
         ldr     w9, [x19, #CTX_MOE_NOSH]
@@ -780,9 +796,20 @@ tfb_moe:
         cbz     w26, .Ltm_next
         ADDR    x9, moe_off
         ldr     w28, [x9, x25, lsl #2]          // first pair
-        // xb of its tokens, quantized as vectors 0 .. n-1
+        .ifdef  BM_KV
+        ldr     x0, [sp, #TM_Q4_X]
+        cbz     x0, .Ltm_quant_x
+        mov     x1, x23
+        mov     x2, x26
+        ADDR    x3, moe_pt
+        add     x3, x3, x28, lsl #2
+        bl      q4kb_moe_gather
+        b       .Ltm_gate_up
+.Ltm_quant_x:
+        .endif
         mov     x0, #0
         bl      moe_qxb
+.Ltm_gate_up:
         ADDR    x0, moe_bgu
         lsl     x1, x22, #3                     // 2F floats per vector
         mov     x2, x26

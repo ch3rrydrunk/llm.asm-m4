@@ -23,6 +23,88 @@
 
         .global q4kp_range
 
+.macro  Q4KB_MOE name, gather
+        .global \name
+        .type   \name, %function
+\name:
+        adrp    x4, q4kb_px
+        add     x4, x4, :lo12:q4kb_px
+        adrp    x5, q4kb_pb
+        add     x5, x5, :lo12:q4kb_pb
+        adrp    x6, q4kb_ps
+        add     x6, x6, :lo12:q4kb_ps
+        add     x7, x1, x1, lsr #3
+        add     x7, x7, x1, lsr #6
+1:
+        .if     \gather
+        ldr     w8, [x3], #4
+        cmp     x2, #1
+        mov     w9, w8
+        b.eq    2f
+        ldr     w9, [x3], #4
+2:
+        madd    x8, x8, x7, x0
+        madd    x9, x9, x7, x0
+        .else
+        mov     x8, x0
+        add     x9, x0, x7
+        .endif
+        add     x10, x8, x1
+3:
+        .if     \gather
+        ldp     q0, q2, [x8], #32
+        ldp     q1, q3, [x9], #32
+        st2     {v0.2d, v1.2d}, [x4], #32
+        st2     {v2.2d, v3.2d}, [x4], #32
+        .else
+        ld2     {v0.2d, v1.2d}, [x4], #32
+        ld2     {v2.2d, v3.2d}, [x4], #32
+        stp     q0, q2, [x8], #32
+        stp     q1, q3, [x9], #32
+        .endif
+        cmp     x8, x10
+        b.lo    3b
+        add     x10, x8, x1, lsr #3
+4:
+        .if     \gather
+        ldr     q0, [x8], #16
+        ldr     q1, [x9], #16
+        mov     v2.16b, v0.16b
+        mov     v3.16b, v1.16b
+        st4     {v0.4s, v1.4s, v2.4s, v3.4s}, [x5], #64
+        .else
+        ld4     {v0.4s, v1.4s, v2.4s, v3.4s}, [x5], #64
+        str     q0, [x8], #16
+        str     q1, [x9], #16
+        .endif
+        cmp     x8, x10
+        b.lo    4b
+        add     x10, x8, x1, lsr #6
+5:
+        .if     \gather
+        ldr     s0, [x8], #4
+        ld1     {v0.s}[1], [x9], #4
+        mov     v0.d[1], v0.d[0]
+        str     q0, [x6], #16
+        .else
+        ldr     d0, [x6], #16
+        str     s0, [x8], #4
+        st1     {v0.s}[1], [x9], #4
+        .endif
+        cmp     x8, x10
+        b.lo    5b
+        .if     !\gather
+        mov     x0, x9
+        .endif
+        subs    x2, x2, #2
+        b.hi    1b
+        ret
+        .size   \name, . - \name
+.endm
+
+        Q4KB_MOE q4kb_moe_save, 0
+        Q4KB_MOE q4kb_moe_gather, 1
+
 // One sub-block: code vectors v<c0> / v<c1> (columns 0..15 / 16..31) against
 // the activation block at x24 (post-incremented by 64): t0 into v<a>, t1 into v<b>.
 // Temps v4-v7.

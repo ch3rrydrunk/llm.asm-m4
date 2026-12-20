@@ -24,5 +24,9 @@ $(EFI): $(OUT)/image.elf
 	$(CROSS)objcopy -O binary $< $@
 	python3 -c 'import os; os.truncate("$@", (os.path.getsize("$@") + 4095) & ~4095)'
 
+$(OUT)/metal-head: metal/bridge.m
+	@mkdir -p $(@D)
+	clang -O3 -fobjc-arc -Wall -framework Foundation -framework Metal $< -o $@
+
 run smoke: $(EFI)
 	python3 m4.py $@ $(ARGS)

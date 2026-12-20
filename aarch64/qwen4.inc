@@ -2170,7 +2170,7 @@ qwen4_forward:
         ldr     x2, [x19, #CTX_BUF_LOGITS]
         ldr     x3, [x19, #CTX_VOCAB_SIZE]
         ldr     x4, [x19, #CTX_DIM]
-        bl      tp_matmul_q8_0
+        bl      q4_head
 .Lqf_done:
         ldp     x19, x20, [sp, #16]
         ldp     x21, x22, [sp, #32]
@@ -2931,3 +2931,5 @@ q4_buf:         .skip   Q4B_N * 8
         .include "q4slots.inc"
         .include "mtp.inc"
         .include "prefix.inc"
+        .include "fork_rows.inc"
+        .include "metal_head.inc"

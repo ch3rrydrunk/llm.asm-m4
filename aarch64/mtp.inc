@@ -7,6 +7,7 @@
         .equ    MTP_Q4L,        MTP_LT + LT_STRIDE
 
         .equ    MTP_S_INDEX,    16
+        .equ    MTP_S_POOL,     MTP_S_INDEX + 8
         .equ    MTP_S_SHIFT,    5
         .equ    MTP_S_COUNT,    4
         .equ    MTP_B_ROPE,     8
@@ -270,7 +271,7 @@ mtp_forward:
         ldr     x2, [x19, #CTX_BUF_LOGITS]
         ldr     x3, [x19, #CTX_VOCAB_SIZE]
         mov     x4, x24
-        bl      tp_matmul_q8_0
+        bl      q4_head
 .Lmtp_done:
         mov     x0, x25
         ldp     x27, x28, [sp, #80]

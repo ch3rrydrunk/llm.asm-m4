@@ -1,0 +1,2706 @@
+{
+  "machine": "Apple M4 Pro 64 GiB, HVF",
+  "model": "Qwen4-35B-A3B-UD-Q4_K_M",
+  "context_per_slot": 8192,
+  "ple": "mapped",
+  "dimensions": [
+    2048,
+    248320
+  ],
+  "limit_tokens": 192,
+  "temperature": 0,
+  "assembly_parent": "9a81cbf836b4aa3b77beec868efb2b57a37b544d",
+  "clock": "First client start to last HTTP completion. Excludes boot and Docker. Median TTFT within burst. Rates use all completion tokens divided by elapsed time. Individual decode rates count content events after first, divided by time from first to last content. Peak sampled RSS includes helper when enabled.",
+  "summary": {
+    "share2": {
+      "name": "share2",
+      "peak": 29.19,
+      "gpu": 0,
+      "cpu": 10,
+      "mtp": 2,
+      "share": 1,
+      "checks": 0,
+      "calls": 0,
+      "cold": 46.9589,
+      "cold_ttft": 40.4558,
+      "cold_decode": 19.93,
+      "cold_rate": 8.09,
+      "cold_share": 7456,
+      "cold_overlap": true,
+      "warm": 8.2743,
+      "warm_ttft": 3.1123,
+      "warm_decode": 22.85,
+      "warm_rate": 45.93,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 8.225,
+      "reassign_ttft": 3.1394,
+      "reassign_decode": 23.2,
+      "reassign_rate": 46.2,
+      "reassign_share": 3728,
+      "reassign_overlap": true,
+      "docker": 9
+    },
+    "gpu3": {
+      "name": "gpu3",
+      "peak": 30.34,
+      "gpu": 1,
+      "cpu": 10,
+      "mtp": 2,
+      "share": 1,
+      "checks": 4,
+      "calls": 786,
+      "cold": 40.2999,
+      "cold_ttft": 32.7727,
+      "cold_decode": 17.46,
+      "cold_rate": 9.43,
+      "cold_share": 7456,
+      "cold_overlap": true,
+      "warm": 12.4506,
+      "warm_ttft": 1.6521,
+      "warm_decode": 17.3,
+      "warm_rate": 30.52,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 11.7302,
+      "reassign_ttft": 4.8245,
+      "reassign_decode": 18.7,
+      "reassign_rate": 32.4,
+      "reassign_share": 3728,
+      "reassign_overlap": true,
+      "docker": 9
+    },
+    "base2": {
+      "name": "base2",
+      "peak": 29.24,
+      "gpu": 0,
+      "cpu": 10,
+      "mtp": 2,
+      "share": 0,
+      "checks": 0,
+      "calls": 0,
+      "cold": 111.9374,
+      "cold_ttft": 107.1022,
+      "cold_decode": 22.9,
+      "cold_rate": 3.39,
+      "cold_share": 0,
+      "cold_overlap": true,
+      "warm": 8.2915,
+      "warm_ttft": 3.096,
+      "warm_decode": 25.14,
+      "warm_rate": 45.83,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 33.5864,
+      "reassign_ttft": 6.0238,
+      "reassign_decode": 13.64,
+      "reassign_rate": 11.31,
+      "reassign_share": 0,
+      "reassign_overlap": false,
+      "docker": 9
+    },
+    "full2": {
+      "name": "full2",
+      "peak": 31.17,
+      "gpu": 0,
+      "cpu": 14,
+      "mtp": 2,
+      "share": 1,
+      "checks": 0,
+      "calls": 0,
+      "cold": 61.7459,
+      "cold_ttft": 52.5764,
+      "cold_decode": 14.08,
+      "cold_rate": 6.15,
+      "cold_share": 7456,
+      "cold_overlap": true,
+      "warm": 12.3865,
+      "warm_ttft": 4.4678,
+      "warm_decode": 14.58,
+      "warm_rate": 30.68,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 13.8445,
+      "reassign_ttft": 4.7135,
+      "reassign_decode": 12.78,
+      "reassign_rate": 27.45,
+      "reassign_share": 3728,
+      "reassign_overlap": true,
+      "docker": 9
+    },
+    "plain2": {
+      "name": "plain2",
+      "peak": 30.02,
+      "gpu": 0,
+      "cpu": 10,
+      "mtp": 0,
+      "share": 1,
+      "checks": 0,
+      "calls": 0,
+      "cold": 39.7258,
+      "cold_ttft": 31.6158,
+      "cold_decode": 15.87,
+      "cold_rate": 9.57,
+      "cold_share": 7456,
+      "cold_overlap": true,
+      "warm": 9.8775,
+      "warm_ttft": 2.7528,
+      "warm_decode": 17.75,
+      "warm_rate": 38.47,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 9.7821,
+      "reassign_ttft": 1.7282,
+      "reassign_decode": 18.15,
+      "reassign_rate": 38.85,
+      "reassign_share": 3728,
+      "reassign_overlap": true,
+      "docker": 9
+    },
+    "share3": {
+      "name": "share3",
+      "peak": 29.98,
+      "gpu": 0,
+      "cpu": 10,
+      "mtp": 2,
+      "share": 1,
+      "checks": 0,
+      "calls": 0,
+      "cold": 36.9614,
+      "cold_ttft": 30.6938,
+      "cold_decode": 20.74,
+      "cold_rate": 10.28,
+      "cold_share": 7456,
+      "cold_overlap": true,
+      "warm": 8.0931,
+      "warm_ttft": 3.215,
+      "warm_decode": 27.32,
+      "warm_rate": 46.95,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 8.0967,
+      "reassign_ttft": 3.1534,
+      "reassign_decode": 27.21,
+      "reassign_rate": 46.93,
+      "reassign_share": 3728,
+      "reassign_overlap": true,
+      "docker": 9
+    },
+    "gpu4": {
+      "name": "gpu4",
+      "peak": 31.57,
+      "gpu": 1,
+      "cpu": 10,
+      "mtp": 2,
+      "share": 1,
+      "checks": 4,
+      "calls": 786,
+      "cold": 38.2665,
+      "cold_ttft": 30.8922,
+      "cold_decode": 17.8,
+      "cold_rate": 9.93,
+      "cold_share": 7456,
+      "cold_overlap": true,
+      "warm": 9.3916,
+      "warm_ttft": 3.3321,
+      "warm_decode": 19.46,
+      "warm_rate": 40.46,
+      "warm_share": 0,
+      "warm_overlap": true,
+      "reassign": 9.5077,
+      "reassign_ttft": 3.3784,
+      "reassign_decode": 21.8,
+      "reassign_rate": 39.97,
+      "reassign_share": 3728,
+      "reassign_overlap": true,
+      "docker": 9
+    }
+  },
+  "runs": [
+    {
+      "name": "share2",
+      "metadata": {
+        "cpus": 10,
+        "slots": 3,
+        "threads": 10,
+        "kv_bits": 32,
+        "mtp_depth": 2,
+        "share_prefix": 1,
+        "metal_head": 0,
+        "peak_active_slots": 3,
+        "metal_calls": 0,
+        "metal_errors": 0,
+        "metal_checks": 0,
+        "reused_tokens": 29824,
+        "shared_tokens": 11184
+      },
+      "peak_rss_gib": 29.19,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 40.3248,
+              "seconds": 45.8041,
+              "decode_s": 5.3692,
+              "decode_tok_s": 19.93
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 40.4558,
+              "seconds": 46.001,
+              "decode_s": 5.5451,
+              "decode_tok_s": 19.66
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 40.6418,
+              "seconds": 46.9589,
+              "decode_s": 6.317,
+              "decode_tok_s": 25.49
+            }
+          ],
+          "seconds": 46.9589,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 8.09,
+          "reused_tokens": 7456,
+          "shared_tokens": 7456,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 3.1123,
+              "seconds": 7.905,
+              "decode_s": 4.6821,
+              "decode_tok_s": 22.85
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 3.4371,
+              "seconds": 8.123,
+              "decode_s": 4.6858,
+              "decode_tok_s": 23.26
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 0.8819,
+              "seconds": 8.2743,
+              "decode_s": 7.3924,
+              "decode_tok_s": 21.78
+            }
+          ],
+          "seconds": 8.2743,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 45.93,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 1.3165
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 2,
+          "mtp_accepted": 2,
+          "mtp_batches": 1,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 3.1394,
+              "seconds": 7.7988,
+              "decode_s": 4.5673,
+              "decode_tok_s": 23.43
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 3.2699,
+              "seconds": 7.9678,
+              "decode_s": 4.6979,
+              "decode_tok_s": 23.2
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 0.8632,
+              "seconds": 8.225,
+              "decode_s": 7.3617,
+              "decode_tok_s": 21.87
+            }
+          ],
+          "seconds": 8.225,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 46.2,
+          "reused_tokens": 11184,
+          "shared_tokens": 3728,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.3943
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.452
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 2.9395
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 6,
+          "mtp_accepted": 6,
+          "mtp_batches": 3,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "gpu3",
+      "metadata": {
+        "cpus": 10,
+        "slots": 3,
+        "threads": 10,
+        "kv_bits": 32,
+        "mtp_depth": 2,
+        "share_prefix": 1,
+        "metal_head": 1,
+        "peak_active_slots": 3,
+        "metal_calls": 786,
+        "metal_errors": 0,
+        "metal_checks": 4,
+        "reused_tokens": 29824,
+        "shared_tokens": 11184
+      },
+      "peak_rss_gib": 30.34,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 32.7727,
+              "seconds": 39.0379,
+              "decode_s": 6.1274,
+              "decode_tok_s": 17.46
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 32.6519,
+              "seconds": 39.0377,
+              "decode_s": 6.3854,
+              "decode_tok_s": 17.07
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 32.9313,
+              "seconds": 40.2999,
+              "decode_s": 7.3684,
+              "decode_tok_s": 21.85
+            }
+          ],
+          "seconds": 40.2999,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 9.43,
+          "reused_tokens": 7456,
+          "shared_tokens": 7456,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 258,
+          "metal_checks": 2,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 1.6521,
+              "seconds": 8.5032,
+              "decode_s": 6.1855,
+              "decode_tok_s": 17.3
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 1.5378,
+              "seconds": 8.5028,
+              "decode_s": 6.9648,
+              "decode_tok_s": 15.65
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 3.5233,
+              "seconds": 12.4506,
+              "decode_s": 8.9271,
+              "decode_tok_s": 18.03
+            }
+          ],
+          "seconds": 12.4506,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 30.52,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 258,
+          "metal_checks": 1,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 4.1688
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 2,
+          "mtp_accepted": 2,
+          "mtp_batches": 1,
+          "metal_calls": 3,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 1.7181,
+              "seconds": 8.7442,
+              "decode_s": 6.8887,
+              "decode_tok_s": 15.53
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 4.8245,
+              "seconds": 10.6529,
+              "decode_s": 5.8282,
+              "decode_tok_s": 18.7
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 4.9797,
+              "seconds": 11.7302,
+              "decode_s": 6.7503,
+              "decode_tok_s": 23.85
+            }
+          ],
+          "seconds": 11.7302,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 32.4,
+          "reused_tokens": 11184,
+          "shared_tokens": 3728,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 258,
+          "metal_checks": 1,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.4238
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.4901
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.3624
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 6,
+          "mtp_accepted": 6,
+          "mtp_batches": 3,
+          "metal_calls": 9,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "base2",
+      "metadata": {
+        "cpus": 10,
+        "slots": 3,
+        "threads": 10,
+        "kv_bits": 32,
+        "mtp_depth": 2,
+        "share_prefix": 0,
+        "metal_head": 0,
+        "peak_active_slots": 3,
+        "metal_calls": 0,
+        "metal_errors": 0,
+        "metal_checks": 0,
+        "reused_tokens": 18640,
+        "shared_tokens": 0
+      },
+      "peak_rss_gib": 29.24,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 107.1022,
+              "seconds": 111.852,
+              "decode_s": 4.6724,
+              "decode_tok_s": 22.9
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 107.2413,
+              "seconds": 111.9367,
+              "decode_s": 4.6954,
+              "decode_tok_s": 23.21
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 97.2005,
+              "seconds": 111.2057,
+              "decode_s": 14.0051,
+              "decode_tok_s": 11.5
+            }
+          ],
+          "seconds": 111.9374,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 3.39,
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 0.7358,
+              "seconds": 6.5703,
+              "decode_s": 5.7413,
+              "decode_tok_s": 18.64
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 3.096,
+              "seconds": 7.4318,
+              "decode_s": 4.3356,
+              "decode_tok_s": 25.14
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 3.237,
+              "seconds": 8.2915,
+              "decode_s": 5.0544,
+              "decode_tok_s": 31.85
+            }
+          ],
+          "seconds": 8.2915,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 45.83,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 1.1839
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 2,
+          "mtp_accepted": 2,
+          "mtp_batches": 1,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 5.6028,
+              "seconds": 13.6551,
+              "decode_s": 7.8725,
+              "decode_tok_s": 13.59
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 32.0315,
+              "seconds": 33.5861,
+              "decode_s": 1.5526,
+              "decode_tok_s": 70.21
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 6.0238,
+              "seconds": 17.8234,
+              "decode_s": 11.7994,
+              "decode_tok_s": 13.64
+            }
+          ],
+          "seconds": 33.5864,
+          "overlap": false,
+          "aggregate_e2e_tok_s": 11.31,
+          "reused_tokens": 7456,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.5646
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.5646
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.7199
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 6,
+          "mtp_accepted": 6,
+          "mtp_batches": 3,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "full2",
+      "metadata": {
+        "cpus": 14,
+        "slots": 3,
+        "threads": 14,
+        "kv_bits": 32,
+        "mtp_depth": 2,
+        "share_prefix": 1,
+        "metal_head": 0,
+        "peak_active_slots": 3,
+        "metal_calls": 0,
+        "metal_errors": 0,
+        "metal_checks": 0,
+        "reused_tokens": 29824,
+        "shared_tokens": 11184
+      },
+      "peak_rss_gib": 31.17,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 52.5764,
+              "seconds": 60.3495,
+              "decode_s": 7.6144,
+              "decode_tok_s": 14.05
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 52.8378,
+              "seconds": 60.5802,
+              "decode_s": 7.7423,
+              "decode_tok_s": 14.08
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 52.4406,
+              "seconds": 61.7459,
+              "decode_s": 9.3052,
+              "decode_tok_s": 17.3
+            }
+          ],
+          "seconds": 61.7459,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 6.15,
+          "reused_tokens": 7456,
+          "shared_tokens": 7456,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 4.7232,
+              "seconds": 11.9449,
+              "decode_s": 7.0471,
+              "decode_tok_s": 15.18
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 4.4678,
+              "seconds": 11.9443,
+              "decode_s": 7.4763,
+              "decode_tok_s": 14.58
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 1.1311,
+              "seconds": 12.3865,
+              "decode_s": 11.2552,
+              "decode_tok_s": 14.3
+            }
+          ],
+          "seconds": 12.3865,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 30.68,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 1.8539
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 2,
+          "mtp_accepted": 2,
+          "mtp_batches": 1,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 4.7135,
+              "seconds": 13.2333,
+              "decode_s": 8.3731,
+              "decode_tok_s": 12.78
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 4.9892,
+              "seconds": 13.5015,
+              "decode_s": 8.5121,
+              "decode_tok_s": 12.81
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 1.1949,
+              "seconds": 13.8445,
+              "decode_s": 12.6495,
+              "decode_tok_s": 12.73
+            }
+          ],
+          "seconds": 13.8445,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 27.45,
+          "reused_tokens": 11184,
+          "shared_tokens": 3728,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.9097
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 4.6332
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 4.7287
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 6,
+          "mtp_accepted": 6,
+          "mtp_batches": 3,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "plain2",
+      "metadata": {
+        "cpus": 10,
+        "slots": 3,
+        "threads": 10,
+        "kv_bits": 32,
+        "mtp_depth": 0,
+        "share_prefix": 1,
+        "metal_head": 0,
+        "peak_active_slots": 3,
+        "metal_calls": 0,
+        "metal_errors": 0,
+        "metal_checks": 0,
+        "reused_tokens": 29824,
+        "shared_tokens": 11184
+      },
+      "peak_rss_gib": 30.02,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 31.6158,
+              "seconds": 38.4409,
+              "decode_s": 6.7423,
+              "decode_tok_s": 15.87
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 31.5405,
+              "seconds": 38.4831,
+              "decode_s": 6.8998,
+              "decode_tok_s": 15.8
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 31.6961,
+              "seconds": 39.7258,
+              "decode_s": 8.0096,
+              "decode_tok_s": 20.1
+            }
+          ],
+          "seconds": 39.7258,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 9.57,
+          "reused_tokens": 7456,
+          "shared_tokens": 7456,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 2.7528,
+              "seconds": 9.0011,
+              "decode_s": 6.1814,
+              "decode_tok_s": 17.31
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 2.9866,
+              "seconds": 9.1664,
+              "decode_s": 6.1403,
+              "decode_tok_s": 17.75
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 0.8436,
+              "seconds": 9.8775,
+              "decode_s": 9.0136,
+              "decode_tok_s": 17.86
+            }
+          ],
+          "seconds": 9.8775,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 38.47,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 1.1751
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 1.52,
+              "seconds": 8.4217,
+              "decode_s": 6.8449,
+              "decode_tok_s": 15.63
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 2.7998,
+              "seconds": 8.8447,
+              "decode_s": 6.0057,
+              "decode_tok_s": 18.15
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 1.7282,
+              "seconds": 9.7821,
+              "decode_s": 8.0333,
+              "decode_tok_s": 20.04
+            }
+          ],
+          "seconds": 9.7821,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 38.85,
+          "reused_tokens": 11184,
+          "shared_tokens": 3728,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 2.7626
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.1943
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.2341
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 0,
+          "mtp_accepted": 0,
+          "mtp_batches": 0,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "share3",
+      "metadata": {
+        "cpus": 10,
+        "slots": 3,
+        "threads": 10,
+        "kv_bits": 32,
+        "mtp_depth": 2,
+        "share_prefix": 1,
+        "metal_head": 0,
+        "peak_active_slots": 3,
+        "metal_calls": 0,
+        "metal_errors": 0,
+        "metal_checks": 0,
+        "reused_tokens": 29824,
+        "shared_tokens": 11184
+      },
+      "peak_rss_gib": 29.98,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 30.6938,
+              "seconds": 35.9793,
+              "decode_s": 5.159,
+              "decode_tok_s": 20.74
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 30.5826,
+              "seconds": 35.9787,
+              "decode_s": 5.3958,
+              "decode_tok_s": 20.2
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 30.8331,
+              "seconds": 36.9614,
+              "decode_s": 6.1282,
+              "decode_tok_s": 26.27
+            }
+          ],
+          "seconds": 36.9614,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 10.28,
+          "reused_tokens": 7456,
+          "shared_tokens": 7456,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 0.6964,
+              "seconds": 5.7838,
+              "decode_s": 4.9953,
+              "decode_tok_s": 21.42
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 3.215,
+              "seconds": 7.2053,
+              "decode_s": 3.9902,
+              "decode_tok_s": 27.32
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 3.4815,
+              "seconds": 8.0931,
+              "decode_s": 4.6115,
+              "decode_tok_s": 34.91
+            }
+          ],
+          "seconds": 8.0931,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 46.95,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 1.1606
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 2,
+          "mtp_accepted": 2,
+          "mtp_batches": 1,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 3.1534,
+              "seconds": 7.1471,
+              "decode_s": 3.9331,
+              "decode_tok_s": 27.21
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 0.8137,
+              "seconds": 5.9721,
+              "decode_s": 5.1583,
+              "decode_tok_s": 21.13
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 3.414,
+              "seconds": 8.0967,
+              "decode_s": 4.6826,
+              "decode_tok_s": 34.38
+            }
+          ],
+          "seconds": 8.0967,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 46.93,
+          "reused_tokens": 11184,
+          "shared_tokens": 3728,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 4.4301
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 4.4898
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 4.3681
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 6,
+          "mtp_accepted": 6,
+          "mtp_batches": 3,
+          "metal_calls": 0,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    },
+    {
+      "name": "gpu4",
+      "metadata": {
+        "cpus": 10,
+        "slots": 3,
+        "threads": 10,
+        "kv_bits": 32,
+        "mtp_depth": 2,
+        "share_prefix": 1,
+        "metal_head": 1,
+        "peak_active_slots": 3,
+        "metal_calls": 786,
+        "metal_errors": 0,
+        "metal_checks": 4,
+        "reused_tokens": 29824,
+        "shared_tokens": 11184
+      },
+      "peak_rss_gib": 31.57,
+      "observations": [
+        {
+          "phase": "cold",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 30.8922,
+              "seconds": 37.0515,
+              "decode_s": 6.0098,
+              "decode_tok_s": 17.8
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 30.701,
+              "seconds": 37.0511,
+              "decode_s": 6.3499,
+              "decode_tok_s": 17.17
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 31.0645,
+              "seconds": 38.2665,
+              "decode_s": 7.2019,
+              "decode_tok_s": 22.36
+            }
+          ],
+          "seconds": 38.2665,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 9.93,
+          "reused_tokens": 7456,
+          "shared_tokens": 7456,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 258,
+          "metal_checks": 2,
+          "metal_errors": 0
+        },
+        {
+          "phase": "warm",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 3.3321,
+              "seconds": 8.908,
+              "decode_s": 5.4682,
+              "decode_tok_s": 19.57
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 3.4965,
+              "seconds": 9.098,
+              "decode_s": 5.6013,
+              "decode_tok_s": 19.46
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 0.9018,
+              "seconds": 9.3916,
+              "decode_s": 8.4897,
+              "decode_tok_s": 18.96
+            }
+          ],
+          "seconds": 9.3916,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 40.46,
+          "reused_tokens": 11184,
+          "shared_tokens": 0,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 258,
+          "metal_checks": 1,
+          "metal_errors": 0
+        },
+        {
+          "phase": "replace",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 1.2443
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 2,
+          "mtp_accepted": 2,
+          "mtp_batches": 1,
+          "metal_calls": 3,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "reassign",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "jobs",
+              "usage": {
+                "completion_tokens": 108,
+                "prompt_tokens": 3823,
+                "total_tokens": 3931
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+              "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+              "content_events": 108,
+              "ttft_s": 0.7432,
+              "seconds": 6.8604,
+              "decode_s": 5.992,
+              "decode_tok_s": 17.86
+            },
+            {
+              "case": "csv",
+              "usage": {
+                "completion_tokens": 110,
+                "prompt_tokens": 3840,
+                "total_tokens": 3950
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+              "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+              "content_events": 110,
+              "ttft_s": 3.3784,
+              "seconds": 8.3792,
+              "decode_s": 5.0006,
+              "decode_tok_s": 21.8
+            },
+            {
+              "case": "versions",
+              "usage": {
+                "completion_tokens": 162,
+                "prompt_tokens": 3847,
+                "total_tokens": 4009
+              },
+              "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+              "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+              "content_events": 162,
+              "ttft_s": 3.6854,
+              "seconds": 9.5077,
+              "decode_s": 5.8221,
+              "decode_tok_s": 27.65
+            }
+          ],
+          "seconds": 9.5077,
+          "overlap": true,
+          "aggregate_e2e_tok_s": 39.97,
+          "reused_tokens": 11184,
+          "shared_tokens": 3728,
+          "mtp_drafts": 255,
+          "mtp_accepted": 231,
+          "mtp_batches": 150,
+          "metal_calls": 258,
+          "metal_checks": 1,
+          "metal_errors": 0
+        },
+        {
+          "phase": "mismatch",
+          "peak_active_slots": 3,
+          "requests": [
+            {
+              "case": "blue",
+              "text": "blue",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.4481
+            },
+            {
+              "case": "green",
+              "text": "green",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 2.9213
+            },
+            {
+              "case": "black",
+              "text": "black",
+              "usage": {
+                "completion_tokens": 1,
+                "prompt_tokens": 176,
+                "total_tokens": 177
+              },
+              "seconds": 3.3872
+            }
+          ],
+          "reused_tokens": 0,
+          "shared_tokens": 0,
+          "mtp_drafts": 6,
+          "mtp_accepted": 6,
+          "mtp_batches": 3,
+          "metal_calls": 9,
+          "metal_checks": 0,
+          "metal_errors": 0
+        },
+        {
+          "phase": "cold",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "cold",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "warm",
+          "case": "versions",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "jobs",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "csv",
+          "result": "pass"
+        },
+        {
+          "phase": "reassign",
+          "case": "versions",
+          "result": "pass"
+        }
+      ]
+    }
+  ],
+  "separate_smoke": {
+    "name": "smoke2",
+    "metadata": {
+      "cpus": 10,
+      "slots": 3,
+      "threads": 10,
+      "kv_bits": 32,
+      "mtp_depth": 2,
+      "share_prefix": 1,
+      "metal_head": 1,
+      "peak_active_slots": 3,
+      "metal_calls": 1020,
+      "metal_errors": 0,
+      "metal_checks": 4,
+      "reused_tokens": 12480,
+      "shared_tokens": 0
+    },
+    "peak_rss_gib": 31.07,
+    "observations": [
+      {
+        "first": 1,
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.96,
+        "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+        "decode_tok_s": 50.0
+      },
+      {
+        "first": 1,
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.388,
+        "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+        "decode_tok_s": 72.12
+      },
+      {
+        "first": 1,
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.372,
+        "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+        "decode_tok_s": 69.94
+      },
+      {
+        "first": 3,
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.455,
+        "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+        "decode_tok_s": 58.7
+      },
+      {
+        "first": 5,
+        "usage": {
+          "completion_tokens": 64,
+          "prompt_tokens": 55,
+          "total_tokens": 119
+        },
+        "content_events": 64,
+        "ttft_s": 0.415,
+        "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+        "decode_tok_s": 65.86
+      },
+      {
+        "concurrent": [
+          {
+            "first": 1,
+            "usage": {
+              "completion_tokens": 64,
+              "prompt_tokens": 55,
+              "total_tokens": 119
+            },
+            "content_events": 64,
+            "ttft_s": 0.593,
+            "sha256": "1c650a7f6259100694ce919118a61231614b557a80e7618cec505cae2ffa6aba",
+            "decode_tok_s": 23.1
+          },
+          {
+            "first": 3,
+            "usage": {
+              "completion_tokens": 64,
+              "prompt_tokens": 55,
+              "total_tokens": 119
+            },
+            "content_events": 64,
+            "ttft_s": 1.444,
+            "sha256": "bb9b316b12d3f13d702870712e8f7ad430c5095811aa9600125cd6ad96638ba1",
+            "decode_tok_s": 25.75
+          },
+          {
+            "first": 5,
+            "usage": {
+              "completion_tokens": 64,
+              "prompt_tokens": 55,
+              "total_tokens": 119
+            },
+            "content_events": 64,
+            "ttft_s": 1.586,
+            "sha256": "d528a3f23c4b27776e9b1e6e949b75f23a58ed26aa158d1f199bcb2150da812e",
+            "decode_tok_s": 26.99
+          }
+        ],
+        "aggregate_decode_tok_s": 56.82,
+        "aggregate_e2e_tok_s": 48.98
+      },
+      {
+        "terminal": "logs",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 51,
+          "prompt_tokens": 426,
+          "total_tokens": 477
+        },
+        "content_events": 51,
+        "sha256": "b1763f6a48264eaf3f8f7a176383e1b1eb7484daf69a48bb5cf10e31401cd20d",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"awk '$3==\\\"ERROR\\\"{c[$2]++} END{for(s in c) print c[s],s}' service.log | sort -k1,1nr -k2,2\"}",
+        "ttft_s": 4.237,
+        "decode_s": 1.1151,
+        "decode_tok_s": 44.84
+      },
+      {
+        "terminal": "jobs",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 108,
+          "prompt_tokens": 423,
+          "total_tokens": 531
+        },
+        "content_events": 108,
+        "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+        "ttft_s": 0.919,
+        "decode_s": 2.3267,
+        "decode_tok_s": 45.99
+      },
+      {
+        "terminal": "csv",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 104,
+          "prompt_tokens": 440,
+          "total_tokens": 544
+        },
+        "content_events": 104,
+        "sha256": "c6fe91f2ac7cc22f8cf617318100676688c3bb810f7368fbcbe74c46e8185503",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    for row in csv.DictReader(f):\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+        "ttft_s": 1.016,
+        "decode_s": 2.3134,
+        "decode_tok_s": 44.52
+      },
+      {
+        "terminal": "versions",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 165,
+          "prompt_tokens": 447,
+          "total_tokens": 612
+        },
+        "content_events": 165,
+        "sha256": "da22933d60e86650dd9c9d58bdd49d245560a84dd579d3304cd13ad2f9d595a7",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(str(c) for c in best[name]))\\n\\\"\"}",
+        "ttft_s": 0.956,
+        "decode_s": 3.3442,
+        "decode_tok_s": 49.04
+      },
+      {
+        "long_terminal": "logs",
+        "result": "invalid_json",
+        "usage": {
+          "completion_tokens": 190,
+          "prompt_tokens": 3826,
+          "total_tokens": 4016
+        },
+        "content_events": 190,
+        "sha256": "960a0a167bd4e617d6d6e83b217bf8bd55c29c815f6e68a5c630283a97d5b0de",
+        "text": "Looking at the problem, I need to:\n1. Parse `service.log` where each line has `time service level message`\n2. Count ERROR records per service\n3. Sort descending by count, then alphabetically by service name\n4. Omit services with zero errors\n\nLet me first check the file format, then write the solution.\n\n{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport collections\\nwith open('service.log') as f:\\n    counts = collections.Counter()\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) >= 3 and parts[2] == 'ERROR':\\n            counts[parts[1]] += 1\\nfor svc, cnt in sorted(counts.items(), key=lambda x: (-x[1], x[0])):\\n    print(f'{cnt} {svc}')\\n\\\"\"}",
+        "ttft_s": 28.432,
+        "decode_s": 3.815,
+        "decode_tok_s": 49.54
+      },
+      {
+        "long_terminal": "jobs",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 108,
+          "prompt_tokens": 3823,
+          "total_tokens": 3931
+        },
+        "content_events": 108,
+        "sha256": "7f9fb90edb41e70df520494eaef7e32f5e742b68764a32eb0a0b22525dcedb9d",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport json\\nlast = {}\\nwith open('jobs.jsonl') as f:\\n    for line in f:\\n        line = line.strip()\\n        if not line:\\n            continue\\n        obj = json.loads(line)\\n        last[obj['job_id']] = obj['state']\\nfor jid in sorted(k for k, v in last.items() if v == 'failed'):\\n    print(jid)\\n\\\"\"}",
+        "ttft_s": 0.74,
+        "decode_s": 1.8209,
+        "decode_tok_s": 58.76
+      },
+      {
+        "long_terminal": "csv",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 110,
+          "prompt_tokens": 3840,
+          "total_tokens": 3950
+        },
+        "content_events": 110,
+        "sha256": "02462a35e74ca895913b1c1c91bf136a2d60ebf974b9ec336d4b86851ad7eb6a",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport csv\\nfrom collections import defaultdict\\ntotals = defaultdict(int)\\nwith open('orders.csv', newline='') as f:\\n    reader = csv.DictReader(f)\\n    for row in reader:\\n        if row['state'] == 'paid':\\n            totals[row['customer']] += int(row['cents'])\\nfor name in sorted(totals):\\n    print(f'{name}\\\\t{totals[name]}')\\n\\\"\"}",
+        "ttft_s": 1.048,
+        "decode_s": 2.324,
+        "decode_tok_s": 46.9
+      },
+      {
+        "long_terminal": "versions",
+        "result": "pass",
+        "usage": {
+          "completion_tokens": 162,
+          "prompt_tokens": 3847,
+          "total_tokens": 4009
+        },
+        "content_events": 162,
+        "sha256": "6e7da369a92d36885417e4f81e7e2b1f81d014fc5a62889ac2164d560be2a04b",
+        "text": "{\"tool\":\"run_shell\",\"command\":\"python3 -c \\\"\\nimport sys\\nfrom collections import defaultdict\\n\\nbest = defaultdict(lambda: (0,0,0))\\nwith open('releases.txt') as f:\\n    for line in f:\\n        parts = line.split()\\n        if len(parts) < 3:\\n            continue\\n        name, ver, status = parts[0], parts[1], parts[2]\\n        if status == 'ready':\\n            comps = tuple(int(x) for x in ver.split('.'))\\n            if comps > best[name]:\\n                best[name] = comps\\n\\nfor name in sorted(best):\\n    print(name, '.'.join(map(str, best[name])))\\n\\\"\"}",
+        "ttft_s": 1.084,
+        "decode_s": 3.3357,
+        "decode_tok_s": 48.27
+      }
+    ]
+  },
+  "command": "python3 test_shared.py smoke --slots 3 --ctx 8192 --cpus <threads> --mtp <mtp_depth> [--share-prefix | --reuse-prefix] [--metal-head]",
+  "smoke_command": "python3 m4.py smoke --slots 3 --ctx 8192 --cpus 10 --mtp 2 --share-prefix --metal-head --terminal --long-terminal"
+}

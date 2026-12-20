@@ -7,6 +7,7 @@ SYSTEM = '''You are a terminal agent. Return only one JSON object with two field
 
 Available tool: run_shell(command: string) -> {exit_code: integer, stdout: string, stderr: string}.
 The command runs in a fresh Bash shell on Linux arm64. Working directory: /work. Use relative paths. There is no interactive input. The shell runs as nobody. No network, package installation, privilege changes, mounts or host access. The root filesystem is read-only. Scratch space is limited to 8 MiB. Avoid background processes. Timeout: six seconds. The program must exit with code zero. Available commands include awk, cat, cut, find, grep, head, paste, printf, sed, sort, tail, tr, uniq and wc. Python 3.12 is available as python with its standard library including csv, json, re, collections and pathlib. There is no jq or pandas. For Python scripts you can use a quoted heredoc with newlines escaped for JSON. Quote shell arguments correctly. Use field-based matching when the input has columns. Respect case, output order and delimiters. Every task has a well-formed input.'''
+INSTRUCTIONS = ' Return a single JSON object like {"tool":"run_shell","command":"..."} with your entire solution. No XML, no inspection step. The schema above is complete.'
 CASES = [
     ('logs', 'service.log', 'Each line in service.log is time service level message. Count ERROR records per service. Print count and service separated by one space, descending by count then alphabetically. Omit zeroes.',
      '01 api ERROR late\n02 web WARN previous ERROR\n03 db ERROR reset\n04 api ERROR typo\n05 cache ERROR full\n06 db ERROR late\n07 api ERROR timeout\n', '3 api\n2 db\n1 cache'),
@@ -52,8 +53,7 @@ def shell_reference():
 def benchmark(port, token, generate, metal=False, long_prompt=False, cache=False):
     system = SYSTEM + (shell_reference() if long_prompt else '')
     for name, filename, prompt, content, expected in CASES:
-        instructions = ' Return a single JSON object like {"tool":"run_shell","command":"..."} with your entire solution. No XML, no inspection step. The schema above is complete.'
-        messages = [{'role': 'system', 'content': system}, {'role': 'user', 'content': prompt + instructions}]
+        messages = [{'role': 'system', 'content': system}, {'role': 'user', 'content': prompt + INSTRUCTIONS}]
         usage, text, start, stamps = generate(port, token, messages, 192, metal=metal, cache_prompt=cache)
         elapsed = stamps[-1] - stamps[0]
         if usage['completion_tokens'] - len(stamps) not in (0, 1):
