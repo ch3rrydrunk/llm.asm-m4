@@ -53,7 +53,7 @@ If a partial file remains, set `base` as above and `file` to the incomplete file
 
 `make smoke` verifies the files and prepares the VM before starting QEMU. The 480-second startup timeout begins after QEMU starts. The test expects `ready` from `/readyz`, then HTTP 401 from `/v1/models` without a token and HTTP 200 with the generated token. It checks the model ID, guest settings and two short answers.
 
-The default single slot runs three counting streams. The client checks that repeated serial answers to the same prompt have matching hashes. For a concurrent test, run `make smoke ARGS='--slots 2'`. With N slots (2 to 4), the client runs two warmups, sends N different counting prompts in sequence and repeats them concurrently. The client must record every stream's first nonempty text event strictly before the earliest last text event. Concurrent answers must match their sequential references and `peak_active_slots` must equal N. A successful run prints a line starting with `Smoke passed. Sampled peak RSS` and stops the VM.
+The launcher defaults to three slots and accepts `--slots 1`, `--slots 2` or `--slots 3`. After two counting warmups, `make smoke` sends one distinct counting prompt per slot in sequence. With two or three slots it repeats the prompts concurrently. The latest first text event must precede the earliest last text event. For each prompt, the SHA-256 hashes of the sequential and concurrent response texts must match. The guest must report `peak_active_slots` equal to the slot count. On success, `make smoke` prints `Smoke passed. Sampled peak RSS` followed by the measurement and stops the VM.
 
 For an interactive session run `make run` or `make run ARGS='--weights /path/to/shards'` for an external directory. Leave it in the foreground. In a second terminal set `KEY` to the token file path printed by the launcher:
 
@@ -71,11 +71,11 @@ A successful request returns JSON with the answer in `choices[0].message.content
 Complete the [quick start](#quick-start) first. Keep both verified GGUF shards in `weights/` for the commands below.
 
 ```sh
-make smoke ARGS='--cpus 10 --slots 4 --ctx 2048 --ple ssd --mtp 2'
-make run ARGS='--cpus 10 --slots 4 --ctx 2048 --ple ssd --mtp 2'
+make smoke ARGS='--cpus 10 --slots 3 --ctx 2048 --ple ssd --mtp 2'
+make run ARGS='--cpus 10 --slots 3 --ctx 2048 --ple ssd --mtp 2'
 ```
 
-`make smoke` compares four concurrent counting streams with their sequential references and checks for `peak_active_slots: 4` in this example. Choose `--slots 1` through `--slots 4`. With one slot the test skips concurrency and peak slot checks. It prints the guest settings and counters before exiting.
+In this example, look for `"peak_active_slots": 3` in the `make smoke` output. Use `--slots 1` to skip the concurrency and peak slot checks.
 
 `make run` starts the server at `http://127.0.0.1:18084` by default. Use the bearer token from the file printed by the current run. Each launch creates a new token.
 
@@ -95,14 +95,14 @@ Both benchmark flags require `smoke`. The optional [benchmark](terminal_bench.py
 
 ```sh
 docker pull python@sha256:229a2c5bfa27522db7815ea81f9bed70af17ccb9de9fc7ad142b1877b5830d36
-make smoke ARGS='--cpus 10 --slots 4 --ctx 8192 --ple ssd --mtp 2 --reuse-prefix --terminal --long-terminal'
+make smoke ARGS='--cpus 10 --slots 3 --ctx 8192 --ple ssd --mtp 2 --reuse-prefix --terminal --long-terminal'
 ```
 
 `--terminal` asks for one JSON command per task. `--long-terminal` adds the Bash built-in reference to the system message and requires `--ctx 8192`. Inspect the `result` status for each task: log aggregation, final job states, quoted CSV and numeric versions. Wrong answers and invalid JSON can still produce `Smoke passed`. Docker exceptions and failed server checks, including enabled prefix and MTP checks, can stop the run. This is a one-turn test with fixed inputs. It does not exercise native function calling or an autonomous agent loop.
 
 ## Results
 
-### Prompt processing on M4 Pro
+### Earlier prefill measurements with four slots
 
 [Prefill measurements](prefill-results.json) cover three scheduler configurations. The last run used 10 vCPUs, four 8,192-token slots, MTP2 and `--ple mapped`. In one VM session, the 3,826-token log task took 29.54, 25.84 and 25.88 seconds to return the first text. The [earlier build](https://github.com/ch3rrydrunk/llm.asm-m4/tree/a6abc2599382c8c6dd6548f7e488f7237fdb9eaa) limited prefill batches to 16 tokens and recorded 34.63 seconds once. All four responses failed validation with `invalid_json`.
 

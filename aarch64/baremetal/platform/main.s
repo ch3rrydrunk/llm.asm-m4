@@ -125,7 +125,7 @@ plat_main:
         bl      boot_mem_mark
         bl      plat_mem_total                  // what the platform needs after the engine
         ldr     x9, [x20, #ENV_SLOTS]           // has started stays out of its reach:
-        mov     x10, #BM_DEF_SLOTS              // answer buffers for the slots asked for,
+        mov     x10, #MAX_SLOTS
         cmp     x9, #0                          // network rings, a margin
         csel    x9, x10, x9, eq
         mov     x10, #MEM_PER_SLOT

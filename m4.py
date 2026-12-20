@@ -185,7 +185,7 @@ def smoke(port, token, args):
         if answer.rstrip('.') != expected:
             raise RuntimeError(f'Expected {expected!r}, got {answer!r}')
     serial = {}
-    starts = (1, 3, 5, 7)[:args.slots]
+    starts = range(1, 2 * args.slots, 2)
     for first in (1, 1, *starts):
         result = stream(port, token, first)[0]
         print(json.dumps(result), flush=True)
@@ -323,7 +323,7 @@ def main():
     parser.add_argument('--weights', type=Path, default=ROOT / 'weights')
     parser.add_argument('--port', type=int, default=18084)
     parser.add_argument('--cpus', type=int, choices=range(1, 11), default=6)
-    parser.add_argument('--slots', type=int, choices=range(1, 5), default=1)
+    parser.add_argument('--slots', type=int, choices=range(1, 4), default=3)
     parser.add_argument('--mtp', type=int, choices=range(3), default=0)
     parser.add_argument('--ple', choices=['mapped', 'ssd'], default='mapped')
     parser.add_argument('--reuse-prefix', action='store_true', help='Retain the first prompt segment within each slot')

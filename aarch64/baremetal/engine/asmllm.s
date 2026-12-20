@@ -38,7 +38,6 @@
         .equ    WE_PROMPT_LEN,  8
         .equ    RX_SIZE,        W_MAX_PAYLOAD + 4096
         .equ    MAX_ARGS,       32
-        .equ    DEF_SLOTS,      4               // slots= absent (server/'s SLOTS default)
 
         // template table (g_tmpl, u32 each); T_SYSTEM = 0: send "system" as text
         .equ    T_IM_START,     0
@@ -108,9 +107,9 @@ build_argv:
         ARG     x9
 2:      ADRL    x9, s_worker
         ARG     x9
-        ldr     x0, [x19, #ENV_SLOTS]           // slots=, default DEF_SLOTS: --slots N
+        ldr     x0, [x19, #ENV_SLOTS]
         cmp     x0, #0
-        mov     x9, #DEF_SLOTS
+        mov     x9, #MAX_SLOTS
         csel    x0, x9, x0, eq
         STG     x0, g_want_slots
         cmp     x0, #2
