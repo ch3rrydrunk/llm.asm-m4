@@ -538,6 +538,9 @@ moe_pick:
 // ----------------------------------------------------------------------------
         .equ    TM_Q4_X,        104
         .equ    TM_FRAME,       112
+        .ifdef  BM_KV
+        .include "metal_moe.inc"
+        .endif
         .type tfb_moe, %function
 tfb_moe:
         stp     x29, x30, [sp, #-TM_FRAME]!
@@ -566,8 +569,10 @@ tfb_moe:
         mov     x25, x0
         ldrb    w0, [x27, #LT_MOE_WT_DOWN]
         bl      q8_xfn
+        .ifndef BM_KV
         cmp     x25, #0
         csel    x0, xzr, x0, eq
+        .endif
         cmp     x0, #0
         csel    x25, xzr, x25, eq
         stp     x25, x0, [x28, #MJ_FGU]
@@ -623,6 +628,7 @@ tfb_moe:
         b.lo    1b
 
         .ifdef  BM_KV
+        mov     x26, xzr
         str     xzr, [sp, #TM_Q4_X]
         ldrb    w9, [x27, #LT_MOE_WT_GU]
         cmp     w9, #2
@@ -630,6 +636,10 @@ tfb_moe:
         ADDR    x9, q4kb_on
         ldr     x9, [x9]
         cbz     x9, .Ltm_shared
+        adrp    x9, g_metal_moe
+        ldr     x9, [x9, :lo12:g_metal_moe]
+        cbnz    x9, .Ltm_metal
+.Ltm_save:
         ADDR    x0, moe_qx
         str     x0, [sp, #TM_Q4_X]
         mov     x1, x23
@@ -717,8 +727,12 @@ tfb_moe:
         cmp     x12, x11
         b.lo    6b
 
+        .ifdef  BM_KV
+        cbnz    x26, .Ltm_metal_finish
+        .endif
         ldr     x9, [x28, #MJ_FGU]
         cbz     x9, .Ltm_per_expert
+.Ltm_pool:
         // c'. the experts with tokens in ascending id (moe_act), then one job
         // over them x blocks of 32 gate | up rows (h quantized per block into
         // moe_qh[pair]), one over blocks of output rows (down, the fma
@@ -748,10 +762,19 @@ tfb_moe:
         MOE_RS  x10, x22, w9
         str     x10, [x28, #MJ_RSD]
         mov     x0, #MOE_BGU
+        .ifdef  BM_KV
+        mov     x1, x26
+        .else
         mov     x1, #0
+        .endif
         mov     x2, #MOE_JOB
         lsr     x3, x22, #5                     // blocks of 32 rows an expert
         mul     x3, x3, x12
+        .ifdef  BM_KV
+        cbz     x26, 4f
+        lsl     x3, x24, #3
+4:
+        .endif
         bl      tp_gqa_attn
         // down: R rows an item, R = 64, halved while it does not divide dim
         // or gives fewer than 4 items a thread (down to 8)
@@ -779,6 +802,9 @@ tfb_moe:
         b       .Ltm_ret
 
 .Ltm_per_expert:
+        .ifdef  BM_KV
+        mov     x21, x26
+        .endif
         // acc = 0
         ADDR    x9, moe_bacc
         mul     x10, x24, x23
@@ -838,13 +864,18 @@ tfb_moe:
         bl      tp_gqa_attn
         ADDR    x9, q8b_n
         str     xzr, [x9]
-        b       31f
+        .ifdef  BM_KV
+        cbz     x21, .Ltm_silu
+        b       .Ltm_metal_compare
+        .else
+        b       .Ltm_silu
+        .endif
 .Ltm_up_only:
         mov     x1, x22
         mov     x2, x23
         mov     x3, x26
         bl      moe_bmm
-31:
+.Ltm_silu:
         // h = silu(gate) * up, quantized as vectors 0 .. n-1
         mov     x0, #1
         bl      moe_qxb
@@ -1325,6 +1356,9 @@ moe_brt_range:
         .equ    BG_FRAME,       BG_BUF + MOE_GP * 256
         .type moe_bgu_range, %function
 moe_bgu_range:
+        .ifdef  BM_KV
+        cbnz    x1, moe_metal_h_range
+        .endif
         sub     sp, sp, #BG_FRAME
         stp     x29, x30, [sp]
         mov     x29, sp

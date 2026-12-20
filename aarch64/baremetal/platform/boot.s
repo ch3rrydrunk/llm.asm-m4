@@ -285,7 +285,7 @@ boot_json:
         mov     x0, #32
         lsr     x0, x0, x9
         bl      ob_u
-        .irp    stat,mtp_depth,mtp_drafts,mtp_accepted,mtp_batches,slot_peak,ple_disk_size,reuse_prefix,reused_tokens,share_prefix,shared_tokens,metal_head,metal_calls,metal_errors,metal_checks
+        .irp    stat,mtp_depth,mtp_drafts,mtp_accepted,mtp_batches,slot_peak,ple_disk_size,reuse_prefix,reused_tokens,share_prefix,shared_tokens,metal_head,metal_calls,metal_errors,metal_checks,metal_moe,moe_calls,moe_checks,moe_pairs
         ADRL    x0, s_j_\stat
         bl      ob_s
         LDG     x0, g_\stat
@@ -350,6 +350,10 @@ s_j_metal_head:    .asciz ",\"metal_head\":"
 s_j_metal_calls:   .asciz ",\"metal_calls\":"
 s_j_metal_errors:  .asciz ",\"metal_errors\":"
 s_j_metal_checks:  .asciz ",\"metal_checks\":"
+s_j_metal_moe:     .asciz ",\"metal_moe\":"
+s_j_moe_calls:     .asciz ",\"moe_calls\":"
+s_j_moe_checks:    .asciz ",\"moe_checks\":"
+s_j_moe_pairs:     .asciz ",\"moe_pairs\":"
 s_j_hits:           .asciz ",\"ple_hits\":"
 s_j_misses:         .asciz ",\"ple_misses\":"
 s_j_end:        .asciz "}\n"

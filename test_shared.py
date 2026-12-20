@@ -10,7 +10,7 @@ from terminal_bench import CASES, INSTRUCTIONS, SYSTEM, evaluate, shell_referenc
 
 
 COUNTERS = ('reused_tokens', 'shared_tokens', 'mtp_drafts', 'mtp_accepted', 'mtp_batches',
-            'metal_calls', 'metal_checks', 'metal_errors')
+            'metal_calls', 'metal_checks', 'metal_errors', 'moe_calls', 'moe_checks', 'moe_pairs')
 
 
 def messages(system, user):
@@ -44,6 +44,10 @@ def benchmark_shared(port, token, args):
         print(json.dumps({'phase': phase, 'peak_active_slots': after['peak_active_slots'], **metrics, **delta}), flush=True)
         if delta['metal_errors'] or bool(delta['metal_calls']) != args.metal_head:
             raise RuntimeError(f'{phase}: unexpected Metal activity')
+        if bool(delta['moe_calls']) != args.metal_moe or not 16 * 8 * delta['moe_calls'] <= delta['moe_pairs'] <= 128 * 8 * delta['moe_calls']:
+            raise RuntimeError(f'{phase}: unexpected expert dispatch counts')
+        if args.metal_moe and phase == 'cold' and not 24 <= delta['moe_checks'] < delta['moe_calls']:
+            raise RuntimeError('Expected both verified and offloaded expert batches')
         if after['peak_active_slots'] != 3:
             raise RuntimeError('Expected three active slots')
         if (delta['reused_tokens'], delta['shared_tokens']) != (reused, shared):

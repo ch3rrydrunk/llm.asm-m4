@@ -24,8 +24,10 @@ m4_setup:
         ldp x23, x24, [sp, #120]
         cmp x23, #2
         b.hi .Lfail
-        cmp x24, #15
+        cmp x24, #31
         b.hi .Lfail
+        ubfx x9, x24, #4, #1
+        STG x9, g_metal_moe
         ubfx x9, x24, #3, #1
         STG x9, g_metal_head
         ubfx x9, x24, #2, #1
@@ -42,10 +44,12 @@ m4_setup:
         LDG x19, g_efi_systab
         ldr x19, [x19, #BOOT_SERVICES]
         LDG x9, g_metal_head
+        LDG x10, g_metal_moe
+        orr x9, x9, x10
         cbz x9, .Lple
         mov x0, #2
         mov x1, #2
-        mov x2, #512
+        mov x2, #2048
         mov x9, #0x70000000
         str x9, [sp, #120]
         add x3, sp, #120
@@ -176,6 +180,10 @@ g_ple_disk_size: .skip 8
 g_reuse_prefix: .skip 8
         .global g_share_prefix
 g_share_prefix: .skip 8
-        .global g_metal_head
+        .global g_metal_head, g_metal_moe, g_moe_calls, g_moe_checks, g_moe_pairs
 g_metal_head: .skip 8
+g_metal_moe: .skip 8
+g_moe_calls: .skip 8
+g_moe_checks: .skip 8
+g_moe_pairs: .skip 8
 m4_media: .skip 4

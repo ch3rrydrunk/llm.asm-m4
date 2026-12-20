@@ -101,11 +101,19 @@ The Metal helper requires macOS 15 or later.
 
 A difference, unsupported shape, missing ready signal during inference or projection timeout switches the guest to CPU projection. A helper startup timeout aborts launch. If the helper exits during inference, the launcher stops the VM. Inspect `metal_calls`, `metal_checks`, `metal_errors` and `kv_bits` in the final smoke output. Omit `--metal-head` to run the projection on the CPU.
 
+`--metal-moe` lets the [guest](aarch64/metal_moe.inc) send routed experts' gate and up projections to the [GPU](metal/moe.metal) during prompt processing. The CPU handles routing, the shared expert when present, SiLU, down projections and expert accumulation. Both `--metal-head` and `--metal-moe` are optional.
+
+The guest checks eligibility for each layer. It requires batch mode with `g_q4_on` and `q4kb_on` set, 16 to 128 tokens, layer index 8 through 31, Q4_K gate and up weights, 256 experts, eight routes per token, input width 2,048 and expert width 512. The down projection must have engine type 0 and an available CPU kernel. If the mailbox is unavailable at submission, the guest disables both GPU paths.
+
+For the first 24 completed expert jobs and every 257th completion, the guest uses CPU results and checks the GPU output bit for bit before SiLU. A mismatch disables expert offload. A mailbox timeout disables both GPU paths. Check `metal_errors` for failures. `moe_calls` counts completed expert jobs, `moe_checks` counts full matches and `moe_pairs` counts token-expert pairs, including verification jobs.
+
+Use `--ple ssd` for the expert comparison below. The memory guard stopped [two trials](moe-results.json): expert offload with mapped embeddings and combined head and expert offload with SSD embeddings. The [Metal helper](metal/bridge.m) maps 6.75 GiB of expert weights. Sampled process RSS does not measure total unified memory use.
+
 ### Compare three-slot configurations
 
-`test_shared.py` requires exactly three slots. The commands below use the default `--slots 3`.
+`test_shared.py` requires exactly three slots, `--ctx 8192` and either `--share-prefix` or `--reuse-prefix`. The commands below use the default `--slots 3` and the pinned Qwen4-35B-A3B model.
 
-Use an isolated test machine for generated commands. Complete the quick start on an Apple silicon Mac with at least 64 GiB of memory and 10 logical CPUs. Start Docker and [pull the test image](#test-terminal-commands). Run from the repository root with the original [prefill-results.json](prefill-results.json). Its last run supplies the `jobs`, `csv` and `versions` answers and the long prefix counter.
+Use an isolated Apple silicon Mac with at least 64 GiB of memory and 10 logical CPUs for generated commands. Use `--share-prefix` only with mutually trusted clients in one VM. The helper for `--metal-head` and `--metal-moe` requires macOS 15 or newer. Complete the [quick start](#quick-start) with native arm64 Python, Clang, Make, Homebrew QEMU with EDK2 and mtools. Keep `build/BOOTAA64.EFI` and both pinned shards in their quick start locations. Start Docker and [pull the test image](#test-terminal-commands). Run from the repository root with the original [prefill-results.json](prefill-results.json). Its last run must contain the `jobs`, `csv` and `versions` answers and the long prefix counter.
 
 ```sh
 make
@@ -114,7 +122,14 @@ python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --share-prefix
 python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --share-prefix --metal-head
 ```
 
-Each of the three `test_shared.py` commands starts a fresh VM after the launch checks pass. The test runs three concurrent terminal tasks with cold slots, with warm slots and after replacing one cached prompt. It compares responses with the archived outputs, checks prefix isolation and executes the generated commands in Docker. Look for `Smoke passed` at the end of each run.
+Compare expert offload with the CPU in a trusted VM using the same setup and SSD embeddings:
+
+```sh
+python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --share-prefix --ple ssd
+python3 test_shared.py smoke --cpus 10 --ctx 8192 --mtp 2 --share-prefix --ple ssd --metal-moe
+```
+
+Each `test_shared.py` command starts a fresh VM after the launch checks pass. The test runs three concurrent terminal tasks with cold slots, with warm slots and after replacing one cached prompt. It compares responses with the archived outputs, checks prefix isolation and executes the generated commands in Docker. Look for `Smoke passed` at the end of each run.
 
 ## Test terminal commands
 
@@ -128,6 +143,17 @@ make smoke ARGS='--cpus 10 --slots 3 --ctx 8192 --ple ssd --mtp 2 --reuse-prefix
 `--terminal` asks for one JSON command per task. `--long-terminal` adds the Bash built-in reference to the system message and requires `--ctx 8192`. Inspect the `result` status for each task: log aggregation, final job states, quoted CSV and numeric versions. Wrong answers and invalid JSON can still produce `Smoke passed`. Docker exceptions and failed server checks, including enabled prefix and MTP checks, can stop the run. This is a one-turn test with fixed inputs. It does not exercise native function calling or an autonomous agent loop.
 
 ## Results
+
+### Three slots with batched expert offload
+
+On the M4 Pro, keep expert projections on the CPU for this workload. The [comparison](moe-results.json) used `--ple ssd`, `--share-prefix`, MTP2 and ten vCPUs. We ran two fresh VMs per configuration in GPU, CPU, CPU, GPU order. All three requests share 3,728 prefix tokens. The guest used 8,192 tokens per slot and a 32-bit KV cache.
+
+| Mode | Cold group, s | First text, s | Warm group, s | Warm tok/s |
+| :--- | ---: | ---: | ---: | ---: |
+| CPU | 46.89 | 40.06 | 9.45 | 40.21 |
+| Metal MoE | 61.88 | 54.90 | 10.74 | 35.49 |
+
+Each value is the median of two runs. The client measures group time from just before the earliest POST to just after the last `generate` call returns. This excludes VM startup and Docker. First text is the median time to the first nonempty text event within each cold group, then the median across runs. Warm throughput divides 380 total output tokens by each warm group's elapsed time. The comparison covers three fixed terminal tasks: `jobs`, `csv` and `versions`.
 
 ### Earlier prefill measurements with four slots
 

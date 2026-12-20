@@ -11,11 +11,7 @@ q4_head:
         cmp     x3, x9
         b.ne    .Lhead_off
         mov     x9, #0x70000000
-        ldar    w10, [x9]
-        mov     w11, #0x5055
-        movk    w11, #0x3447, lsl #16
-        cmp     w10, w11
-        b.ne    .Lhead_off
+        str     wzr, [x9, #4]
         add     x10, x9, #16384
         mov     x11, x1
         lsl     x12, x4, #2
@@ -23,21 +19,14 @@ q4_head:
         stp     q0, q1, [x10], #32
         subs    x12, x12, #32
         b.ne    1b
-        add     x10, x9, #64
-        ldr     w11, [x10]
-        add     w11, w11, #1
-        stlr    w11, [x10]
-        add     x10, x9, #128
-        mrs     x12, cntfrq_el0
-        mrs     x13, cntvct_el0
-        add     x12, x13, x12, lsl #1
-2:      ldar    w13, [x10]
-        cmp     w13, w11
-        b.eq    .Lhead_done
-        yield
-        mrs     x13, cntvct_el0
-        cmp     x13, x12
-        b.lo    2b
+        stp     x29, x30, [sp, #-16]!
+        bl      metal_submit
+        cbz     x9, 2f
+        bl      metal_wait
+2:      ldp     x29, x30, [sp], #16
+        cbz     x9, .Lhead_cpu
+        mov     x9, #0x70000000
+        b       .Lhead_done
 .Lhead_off:
         ADDR    x9, g_metal_head
         str     xzr, [x9]
@@ -46,6 +35,7 @@ q4_head:
         str     x10, [x9]
 .Lhead_cpu:
         b       tp_matmul_q8_0
+
 .Lhead_done:
         ADDR    x10, g_metal_calls
         ldr     x11, [x10]
@@ -85,6 +75,48 @@ q4_head:
         str     x10, [x9]
         ret
         .size   q4_head, . - q4_head
+
+        .type   metal_submit, %function
+metal_submit:
+        mov     x9, #0x70000000
+        ldar    w10, [x9]
+        mov     w11, #0x5055
+        movk    w11, #0x3447, lsl #16
+        cmp     w10, w11
+        b.ne    .Lmetal_disable
+        add     x10, x9, #64
+        ldr     w11, [x10]
+        add     w11, w11, #1
+        stlr    w11, [x10]
+        ret
+        .size   metal_submit, . - metal_submit
+
+        .type   metal_wait, %function
+metal_wait:
+        mov     x9, #0x70000000
+        ldr     w11, [x9, #64]
+        add     x10, x9, #128
+        mrs     x12, cntfrq_el0
+        mrs     x13, cntvct_el0
+        add     x12, x13, x12, lsl #1
+1:      ldar    w13, [x10]
+        cmp     w13, w11
+        b.eq    2f
+        yield
+        mrs     x13, cntvct_el0
+        cmp     x13, x12
+        b.lo    1b
+.Lmetal_disable:
+        ADDR    x9, g_metal_head
+        str     xzr, [x9]
+        ADDR    x9, g_metal_moe
+        str     xzr, [x9]
+        ADDR    x9, g_metal_errors
+        mov     x10, #1
+        str     x10, [x9]
+        mov     x9, #0
+2:      ret
+        .size   metal_wait, . - metal_wait
 
         .bss
         .balign 8

@@ -53,7 +53,8 @@ def prepare(d, model, ple, token, args):
             ram.seek(GIB)
             shutil.copyfileobj(source, ram, 8 << 20)
             ram.truncate(RAM * GIB)
-    flags = int(ssd) | (args.reuse_prefix << 1) | (args.share_prefix << 2) | (args.metal_head << 3)
+    flags = (int(ssd) | (args.reuse_prefix << 1) | (args.share_prefix << 2)
+             | (args.metal_head << 3) | (args.metal_moe << 4))
     (d / 'MODEL.BIN').write_bytes(struct.pack('<QQQQ', size, ple.stat().st_size, args.mtp, flags))
     (d / 'LLM.CFG').write_text(f'mode=server\nname={MODEL}\nmodel=MODEL.BIN\nport=8080\n'
                                f'threads={args.cpus}\nslots={args.slots}\nctx={args.ctx}\nmetadata=off\n'
@@ -66,11 +67,16 @@ def prepare(d, model, ple, token, args):
 
 
 @contextmanager
-def metal_bridge(d):
+def metal_bridge(d, args):
     sp.run(['make', '-s', 'build/metal-head'], cwd=ROOT, check=True)
     with (d / 'mailbox').open('xb') as f:
         f.truncate(128 << 20)
-    with sp.Popen([ROOT / 'build/metal-head', 'weights.raw', 'mailbox', ROOT / 'metal/exact.metal'],
+    shaders = []
+    if args.metal_head:
+        shaders.append(ROOT / 'metal/exact.metal')
+    if args.metal_moe:
+        shaders.append(ROOT / 'metal/moe.metal')
+    with sp.Popen([ROOT / 'build/metal-head', 'weights.raw', 'mailbox', *shaders],
                   cwd=d, stdout=sp.PIPE, text=True, stdin=sp.DEVNULL) as bridge:
         try:
             with selectors.DefaultSelector() as events:
@@ -90,7 +96,7 @@ def command(args, firmware):
     ssd = args.ple == 'ssd'
     size = 34 if ssd else RAM
     memory = ['-m', f'{size}G']
-    if args.metal_head:
+    if args.metal_head or args.metal_moe:
         high = 'memory-backend-ram' if ssd else 'memory-backend-file,mem-path=ram,offset=896M,share=off'
         memory += ['-machine', 'virt,gic-version=3',
                    '-object', 'memory-backend-ram,id=low,size=768M',
@@ -315,10 +321,14 @@ def serve(vm, args, token, key, smoke_test, bridge):
                 checks.result()
                 stats = request_stats(args.port, token)
                 print(json.dumps({'final': stats}), flush=True)
-                if stats['share_prefix'] != int(args.share_prefix) or stats['metal_head'] != int(args.metal_head):
+                if stats['metal_errors']:
+                    raise RuntimeError('Guest reported a Metal error')
+                if any(stats[k] != int(getattr(args, k)) for k in ('share_prefix', 'metal_head', 'metal_moe')):
                     raise RuntimeError('Guest flags differ from the launch options')
-                if stats['metal_errors'] or (bridge and not (stats['metal_checks'] and stats['metal_calls'])):
-                    raise RuntimeError('Metal output validation failed or projection did not run')
+                if args.metal_head and not (stats['metal_checks'] and stats['metal_calls']):
+                    raise RuntimeError('No verified Metal output projection')
+                if args.metal_moe and not (stats['moe_checks'] and stats['moe_calls'] and stats['moe_pairs']):
+                    raise RuntimeError('No verified Metal expert batch')
                 print(f'Smoke passed. Sampled peak RSS {peak/GIB:.2f} GiB', flush=True)
                 return
             now = time.monotonic()
@@ -369,6 +379,7 @@ def main(smoke_test=smoke):
     parser.add_argument('--port', type=int, default=18084)
     parser.add_argument('--cpus', type=int, choices=range(1, 15), default=6)
     parser.add_argument('--metal-head', action='store_true', help='Offload individual Qwen4 output projections to the Mac GPU')
+    parser.add_argument('--metal-moe', action='store_true', help='Offload batched Q4_K expert gate and up projections during prefill')
     parser.add_argument('--slots', type=int, choices=range(1, 4), default=3)
     parser.add_argument('--mtp', type=int, choices=range(3), default=0)
     parser.add_argument('--ple', choices=['mapped', 'ssd'], default='mapped')
@@ -408,7 +419,7 @@ def main(smoke_test=smoke):
         key = d / 'api.key'
         key.write_text(token + '\n')
         prepare(d, *paths, token, args)
-        with (metal_bridge(d) if args.metal_head else nullcontext()) as bridge, \
+        with (metal_bridge(d, args) if args.metal_head or args.metal_moe else nullcontext()) as bridge, \
                 sp.Popen(command(args, firmware), cwd=d, stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.STDOUT) as vm:
             try:
                 serve(vm, args, token, key, smoke_test, bridge)
